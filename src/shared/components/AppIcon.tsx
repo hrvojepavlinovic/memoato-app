@@ -5,6 +5,7 @@ export type AppIconName =
   | "views"
   | "context"
   | "profile"
+  | "logout"
   | "sun"
   | "check"
   | "copy"
@@ -29,6 +30,7 @@ export function AppIcon({ name }: { name: AppIconName }) {
     context:
       "M5 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm14 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 6l8 5M8 18l8-5",
     profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
+    logout: "M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H9",
     sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
     moon: "M20.5 14a9 9 0 0 1-10.5-10.5A9 9 0 1 0 20.5 14Z",
   };

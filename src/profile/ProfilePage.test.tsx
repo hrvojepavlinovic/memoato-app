@@ -26,15 +26,18 @@ const mock = vi.hoisted(() => ({
     apiKeys: [],
   },
   failed: false,
+  loading: false,
   refreshFailed: false,
   refetch: vi.fn(),
-  privacy: { mode: "cloud", key: null, userId: "example" },
+  privacy: { mode: "cloud", key: null, userId: "example", lock: vi.fn() },
+  logout: vi.fn(),
   categories: [],
   overview: { processing: { openRouterConfigured: false } },
   update: vi.fn(),
   createKey: vi.fn(),
   deletion: vi.fn(),
 }));
+vi.mock("wasp/client/auth", () => ({ logout: mock.logout }));
 vi.mock("wasp/client/operations", () => ({
   createCategory: vi.fn(),
   createApiKey: mock.createKey,
@@ -62,14 +65,15 @@ vi.mock("wasp/client/operations", () => ({
   updateEvent: vi.fn(),
   updateProfile: mock.update,
   useQuery: (operation: string) => ({
-    data: mock.failed
-      ? undefined
-      : operation === "profile"
-        ? mock.profile
-        : operation === "categories"
-          ? mock.categories
-          : mock.overview,
-    isLoading: false,
+    data:
+      mock.failed || mock.loading
+        ? undefined
+        : operation === "profile"
+          ? mock.profile
+          : operation === "categories"
+            ? mock.categories
+            : mock.overview,
+    isLoading: mock.loading,
     isError: mock.failed || (operation === "profile" && mock.refreshFailed),
     refetch: mock.refetch,
   }),
@@ -89,10 +93,12 @@ vi.mock("wasp/client/router", async () => {
   return { Link: router.Link };
 });
 beforeEach(() => {
+  mock.loading = false;
   mock.failed = false;
   mock.refreshFailed = false;
   mock.privacy.mode = "cloud";
   vi.clearAllMocks();
+  mock.logout.mockResolvedValue(undefined);
   mock.refetch.mockResolvedValue({});
   mock.update.mockResolvedValue({});
   mock.createKey.mockResolvedValue({ token: "synthetic-token" });
@@ -106,6 +112,49 @@ function mount(hash = "") {
   );
 }
 describe("Profile settings", () => {
+  it("shows a single logout action alongside Profile on every settings tab", () => {
+    mount();
+    const header = screen
+      .getByRole("heading", { name: "Profile" })
+      .closest("header");
+    for (const link of screen
+      .getAllByRole("link")
+      .filter((a) => a.closest("nav"))) {
+      fireEvent.click(link);
+      expect(
+        screen.getByRole("button", { name: "Log out" }).closest("header"),
+      ).toBe(header);
+    }
+    expect(mock.logout).not.toHaveBeenCalled();
+  });
+  it.each(["loading", "failed"] as const)(
+    "allows logout when settings are %s",
+    async (state) => {
+      mock[state] = true;
+      mock.privacy.mode = "encrypted";
+      mount();
+      fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+      await waitFor(() => expect(mock.logout).toHaveBeenCalledTimes(1));
+      expect(mock.privacy.lock).toHaveBeenCalledOnce();
+      expect(mock.deletion).not.toHaveBeenCalled();
+    },
+  );
+  it("prevents duplicate logout requests and allows retry on failure", async () => {
+    mock.logout.mockRejectedValueOnce(new Error("offline"));
+    mount();
+    const button = screen.getByRole("button", {
+      name: "Log out",
+    }) as HTMLButtonElement;
+    fireEvent.click(button);
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(mock.logout).toHaveBeenCalledOnce();
+    await screen.findByText(/Could not confirm logout/);
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    await waitFor(() => expect(mock.logout).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
   it("uses linked sections and preserves drafts while moving between them", () => {
     mount();
     fireEvent.change(screen.getByLabelText("First name"), {
@@ -132,6 +181,10 @@ describe("Profile settings", () => {
       target: { value: "  Updated  " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      (screen.getByRole("button", { name: "Log out" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
     expect(
       screen.getByLabelText("Username").closest("fieldset")?.disabled,
     ).toBe(true);

@@ -32,6 +32,7 @@ import {
   useQuery,
 } from "wasp/client/operations";
 import { Button } from "../shared/components/Button";
+import { AppIcon } from "../shared/components/AppIcon";
 import { usePrivacy } from "../privacy/PrivacyProvider";
 import type { PrivacyMode } from "../privacy/types";
 import {
@@ -134,6 +135,7 @@ export function ProfilePage() {
   const [apiKeyHasExpiry, setApiKeyHasExpiry] = useState(false);
   const [apiKeyExpiresAt, setApiKeyExpiresAt] = useState("");
   const [createdApiKeyToken, setCreatedApiKeyToken] = useState<string | null>(null);
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
   const [pendingMode, setPendingMode] = useState<PrivacyMode>("cloud");
   const [passphrase, setPassphrase] = useState("");
@@ -704,10 +706,48 @@ export function ProfilePage() {
     setMessage("Locked.");
   }
 
+  async function onLogOut() {
+    setBusy("logout");
+    setLogoutFailed(false);
+    privacy.lock();
+    try {
+      await logout();
+    } catch {
+      setLogoutFailed(true);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const heading = (
+    <header className="memoato-tools-heading">
+      <div className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1>Profile</h1>
+          <Button
+            variant="ghost"
+            className="gap-2 whitespace-nowrap"
+            onClick={onLogOut}
+            disabled={!!busy}
+            aria-busy={busy === "logout"}
+          >
+            <AppIcon name="logout" />
+            {busy === "logout" ? "Logging out…" : "Log out"}
+          </Button>
+        </div>
+        {logoutFailed ? (
+          <p role="alert">Could not confirm logout. Check your connection and try again.</p>
+        ) : (
+          <p>Your account, privacy and how Memoato works for you.</p>
+        )}
+      </div>
+    </header>
+  );
+
   if (q.isLoading) {
     return (
-      <div className="memoato-tools-page">
-        <h1>Profile</h1>
+      <div className="memoato-tools-page memoato-settings-page">
+        {heading}
         <p className="memoato-tools-state" role="status">
           Loading settings…
         </p>
@@ -717,8 +757,8 @@ export function ProfilePage() {
 
   if (!q.data)
     return (
-      <div className="memoato-tools-page">
-        <h1>Profile</h1>
+      <div className="memoato-tools-page memoato-settings-page">
+        {heading}
         <p className="memoato-tools-state" role="alert">
           Settings couldn’t be loaded. Refresh this page to try again.
         </p>
@@ -726,12 +766,7 @@ export function ProfilePage() {
     );
   return (
     <div className="memoato-tools-page memoato-settings-page">
-      <header className="memoato-tools-heading">
-        <div>
-          <h1>Profile</h1>
-          <p>Your account, privacy and how Memoato works for you.</p>
-        </div>
-      </header>
+      {heading}
       {q.isError ? <p role="alert" className="memoato-settings-feedback">Settings couldn’t refresh. Your last loaded settings and any new API key remain available. Refresh to try again.</p> : null}
       <nav className="memoato-settings-nav" aria-label="Profile settings">
         {profilePanels.map((panel) => (
@@ -1807,21 +1842,6 @@ export function ProfilePage() {
                 className="w-full sm:w-auto"
               >
                 Export
-              </Button>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="text-sm font-semibold">Session</div>
-                <div className="text-sm text-neutral-500 dark:text-neutral-400">
-                  Sign out of this device.
-                </div>
-              </div>
-              <Button
-                variant="ghost"
-                onClick={logout}
-                className="w-full sm:w-auto"
-              >
-                Log out
               </Button>
             </div>
           </div>
