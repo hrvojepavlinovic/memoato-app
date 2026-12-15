@@ -1,3 +1,5 @@
+import { contextTerms, factContext } from "./factContext";
+
 type PrismaLike = any;
 
 const DEFAULT_TAKE = 20;
@@ -116,6 +118,7 @@ function factsFromData(data: unknown): any[] {
 function memoryFactToResult(fact: any) {
   const detail = fact?.data?.fact;
   return {
+    ...factContext(detail ?? {}),
     id: fact.id,
     kind: fact.kind,
     label: fact.label,
@@ -181,6 +184,7 @@ function eventHaystack(event: any): string {
         f.canonical,
         f.unit,
         f.note,
+        ...contextTerms(f),
         ...(Array.isArray(f.categoryCandidates) ? f.categoryCandidates : []),
       ].join(" "),
     )
