@@ -8,9 +8,10 @@ web
 
 ## Product Purpose
 
-A private memory and trustworthy context product. Preserve what people write,
-extract reviewable facts, and retrieve useful context with its original evidence.
-Personal memory and AI/team context have equal prominence, as confirmed by Hrvoje.
+Give people a memory they can take across AI chats. Lead with the setup
+prompt for Codex and other compatible MCP clients. Keep the web app available
+for anyone who wants to start writing immediately. Make dates and original
+words easy to check. Keep project Context available as a separate pilot.
 
 ## Users and Operating Context
 
@@ -27,9 +28,7 @@ read-only boundaries accurately.
 - Categories, goals, charts and timeline remain available as views.
 - Do not claim local-only data reaches cloud AI or promise undeployed integrations.
 - Do not change production data or enable source connections for visual QA.
-- Implement one Todoist step, validate, deploy through existing CI, then wait for
-  Hrvoje's QA before the next step. Mobile quality is required throughout.
-- Work in this task without delegation or external notifications.
+- Check both desktop and mobile layouts and publish through the existing CI workflow.
 
 ## Brand Commitments
 

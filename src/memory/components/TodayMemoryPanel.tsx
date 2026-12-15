@@ -86,31 +86,33 @@ export function TodayMemoryPanel({
           What would you like to remember?
         </label>
         <p id="capture-hint">
-          A moment, a conversation, an idea. Start with your own words.
+          Write in your own words. Find the original later in Memory.
         </p>
-        <textarea
-          id="memoato-today-capture"
-          value={capture.text}
-          onChange={(event) => capture.updateText(event.target.value)}
-          placeholder="Had a useful conversation about the next release…"
-          aria-describedby={
-            capture.error ? "capture-hint capture-error" : "capture-hint"
-          }
-          maxLength={4000}
-          rows={5}
-        />
-        <div className="memoato-capture-actions">
-          <span className="memoato-capture-count">
-            {capture.text.length > 3600
-              ? `${capture.text.length.toLocaleString()} / 4,000`
-              : "Your original comes first."}
-          </span>
-          <Button
-            type="submit"
-            disabled={!capture.text.trim() || capture.saving}
-          >
-            {capture.saving ? "Saving…" : "Save note"}
-          </Button>
+        <div className="memoato-writing">
+          <textarea
+            id="memoato-today-capture"
+            value={capture.text}
+            onChange={(event) => capture.updateText(event.target.value)}
+            placeholder="Café Luna in Vis. Go back for the lemon cake…"
+            aria-describedby={
+              capture.error ? "capture-hint capture-error" : "capture-hint"
+            }
+            maxLength={4000}
+            rows={5}
+          />
+          <div className="memoato-capture-actions">
+            <span className="memoato-capture-count">
+              {capture.text.length > 3600
+                ? `${capture.text.length.toLocaleString()} / 4,000`
+                : "Cloud memory"}
+            </span>
+            <Button
+              type="submit"
+              disabled={!capture.text.trim() || capture.saving}
+            >
+              {capture.saving ? "Saving…" : "Save note"}
+            </Button>
+          </div>
         </div>
         <p className="memoato-capture-notice" role="status">
           {capture.notice}
@@ -131,7 +133,7 @@ export function TodayMemoryPanel({
 
       <div className="memoato-recent">
         <div className="memoato-recent-heading">
-          <h2>Recently remembered</h2>
+          <h2>Recent notes</h2>
           <Link to="/memory">
             All memory <span aria-hidden="true">↗</span>
           </Link>
@@ -159,9 +161,8 @@ export function TodayMemoryPanel({
         ) : null}
         {data?.recent.length === 0 ? (
           <p className="memoato-recent-empty">
-            Your first note starts here.
-            <br />
-            You can organize it later.
+            Your first note will appear here. Write one now or{" "}
+            <Link to="/connect">connect your AI</Link> to save it from chat.
           </p>
         ) : null}
         {data?.recent.slice(0, 3).map((entry) => (
@@ -178,8 +179,8 @@ export function TodayMemoryPanel({
         {data ? (
           <div className="memoato-memory-summary">
             <p>
-              {data.capturedToday} {data.capturedToday === 1 ? "note" : "notes"}{" "}
-              today
+              {data.capturedToday}{" "}
+              {data.capturedToday === 1 ? "original" : "originals"} saved today
             </p>
             {data.reviewCount > 0 || data.failedCount > 0 ? (
               <Link to="/memory">

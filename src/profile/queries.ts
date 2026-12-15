@@ -98,7 +98,6 @@ export const getProfile: GetProfile<void, ProfileData> = async (_args, context) 
       createdAt: true,
     },
     orderBy: [{ createdAt: "desc" }],
-    take: 20,
   });
 
   return {

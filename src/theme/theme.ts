@@ -64,6 +64,6 @@ export function applyThemePreference(pref: ThemePreference): void {
   const meta = document.querySelector(
     "meta[name='theme-color']",
   ) as HTMLMetaElement | null;
-  if (meta) meta.setAttribute("content", isDark ? "#19201b" : "#f4f0e7");
+  if (meta) meta.setAttribute("content", isDark ? "#12162a" : "#f8f9ff");
   window.dispatchEvent(new Event("memoato:theme"));
 }

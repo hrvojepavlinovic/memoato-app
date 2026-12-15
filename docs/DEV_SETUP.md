@@ -60,6 +60,43 @@ For production, use your `WASP_WEB_CLIENT_URL` and `WASP_SERVER_URL` equivalents
 - `https://app.memoato.com`
 - `https://api.memoato.com/auth/google/callback`
 
+## Remote MCP
+
+The public site and web client share `src/onboarding/setupPrompt.ts`. Copying
+the prompt never copies a key or activates a grant. For direct CLI setup run
+`codex mcp add memoato --url https://api.memoato.com/mcp`. If needed, use
+`codex mcp login memoato`, review the client and callback, then approve or deny.
+Start a new chat if your client loads tools at startup. Save a sample with
+`memoato_create_entry` and check its date and source with `memoato_search_entries`.
+
+The remote server uses stateless Streamable HTTP, JSON responses and OAuth
+authorization code with S256 PKCE. Use HTTPS in production. Set WASP_SERVER_URL
+to the API origin and WASP_WEB_CLIENT_URL to the web origin. Verify discovery at
+`/.well-known/oauth-protected-resource/mcp` and
+`/.well-known/oauth-authorization-server` on the API. The migration adds
+registration, consent and refresh records plus nullable fields on ApiKey.
+
+Public native clients can register an exact HTTP loopback address with a port.
+For hosted clients, explicitly configure the exact trusted HTTPS callbacks in
+MEMOATO_MCP_REDIRECT_URIS. For browser requests, set MEMOATO_MCP_ORIGINS to
+trusted origins. Both variables take comma-separated values. A client with
+custom headers can use a scoped bearer key in its private settings. Keep
+credentials out of prompts and logs.
+
+Personal OAuth supports `raw_entry:write` and `memory:read`. The project
+Context pilot has a separate grant. Requests last ten minutes, codes last
+90 seconds, and access tokens last one hour. Refresh rotates tokens within a
+30-day grant. Reuse of a spent refresh token revokes that connection. Revoke
+individual connections in Profile → AI & API. Existing private keys still work.
+
+## Measuring activation
+
+Run `scripts/activation.sql` on a read-only database connection. Compare
+accounts in complete weekly cohorts, OAuth grants, first-day cloud notes and
+repeat writing in days 8 through 14. A person can use both input methods.
+Incomplete cohorts have a blank return count. Local-only activity, deleted
+records and recall without a new note are outside this report.
+
 ## Raw-entry MCP ingest (optional)
 
 Memoato can accept private raw life-log entries from a local MCP server or automation.
@@ -68,10 +105,10 @@ Recommended auth:
 
 1. Sign in to Memoato.
 2. Open Profile.
-3. Create an API key under API keys.
+3. Create an API key under AI & API.
 4. Copy the key once and use it as `MEMOATO_MCP_TOKEN` in the local MCP server.
 
-API keys are stored as hashes, are scoped to `raw_entry:write`, and can be revoked or given an expiry.
+Select logging access for this workflow. API keys are stored as hashes and support revocation and expiry.
 
 Legacy server env bootstrap is still supported:
 

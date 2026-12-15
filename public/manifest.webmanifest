@@ -1,11 +1,11 @@
 {
   "name": "memoato",
   "short_name": "memoato",
-  "description": "Private memory and source-backed context for you and your AI tools.",
+  "description": "Write a note in Memoato or save it from your AI chat. Find the original when you need it.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f0e7",
-  "theme_color": "#f4f0e7",
+  "background_color": "#f8f9ff",
+  "theme_color": "#f8f9ff",
   "scope": "/",
   "icons": [
     {

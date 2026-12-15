@@ -11,9 +11,3 @@ declare module "*.svg" {
 interface ImportMeta {
   env: Record<string, any>;
 }
-
-declare module "express-serve-static-core" {
-  export type ParamsDictionary = Record<string, string>;
-  export type Query = Record<string, any>;
-}
-

@@ -6,11 +6,11 @@
   src: url("/fonts/dm-sans-latin-v1.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Bricolage";
   font-style: normal;
-  font-weight: 400 500;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("/fonts/newsreader-latin-v1.woff2") format("woff2");
+  src: url("/fonts/bricolage-latin.woff2") format("woff2");
 }
 
 :root {
@@ -360,8 +360,8 @@ a:hover:not(.btn):not(.icon-btn) {
 }
 
 .logo img {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
 }
 
 .navlinks {
@@ -1270,13 +1270,13 @@ a:hover:not(.btn):not(.icon-btn) {
 
 /* Premium editorial system for every page beyond the home landing. */
 .editorial-page {
-  --editorial-paper: #f4f0e7;
-  --editorial-paper-deep: #e8e0d2;
-  --editorial-ink: #1d201b;
-  --editorial-muted: #66685f;
-  --editorial-sage: #7f8e79;
-  --editorial-forest: #26372f;
-  --editorial-rust: #b75e3b;
+  --editorial-paper: #f8f9ff;
+  --editorial-paper-deep: #e9eaff;
+  --editorial-ink: #161c3b;
+  --editorial-muted: #525974;
+  --editorial-sage: #6c79c9;
+  --editorial-forest: #344bd8;
+  --editorial-rust: #bc4428;
   min-height: 100%;
   background: var(--editorial-paper);
   color: var(--editorial-ink);
@@ -1284,22 +1284,22 @@ a:hover:not(.btn):not(.icon-btn) {
 }
 
 .editorial-page .topbar {
-  background: rgba(244, 240, 231, 0.9);
-  border-color: rgba(29, 32, 27, 0.12);
+  background: var(--editorial-paper);
+  border-color: #e1e3f2;
   box-shadow: none;
-  backdrop-filter: blur(18px);
+
 }
 
 .editorial-page .topbar-inner {
-  max-width: 1180px;
-  padding-top: 1.15rem;
-  padding-bottom: 1.15rem;
+  max-width: 1238px;
+  padding-block: 1rem;
 }
 
 .editorial-page .brand {
-  font-family: "Newsreader", Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 500;
+  font-family: "Bricolage", sans-serif;
+  font-size: 1.56rem;
+  font-weight: 750;
+  letter-spacing: -.04em;
 }
 
 .editorial-page .logo {
@@ -1315,17 +1315,17 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-page .header-actions .icon-btn {
   background: transparent;
   color: var(--editorial-muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: .9rem;
+  font-weight: 600;
 }
 
 .editorial-page .header-actions > .btn.primary {
   min-height: 38px;
   padding-inline: 1.15rem;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--editorial-ink);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: .9rem;
+  font-weight: 600;
 }
 
 .editorial-frame {
@@ -1337,9 +1337,9 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-hero-grid { display: grid; gap: 1rem; }
 .editorial-hero h1 {
   margin: 0;
-  font-family: "Newsreader", Georgia, serif;
+  font-family: "Bricolage", sans-serif;
   font-size: clamp(2.5rem, 4.6vw, 4rem);
-  font-weight: 400;
+  font-weight: 675;
   letter-spacing: -0.025em;
   line-height: 1.1;
   text-wrap: balance;
@@ -1351,7 +1351,7 @@ a:hover:not(.btn):not(.icon-btn) {
 
 .editorial-prose {
   min-width: 0;
-  color: #55574f;
+  color: #454d6d;
   font-size: 1rem;
   line-height: 1.82;
 }
@@ -1370,7 +1370,7 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-article-copy > p:first-child {
   margin-top: 0;
   color: var(--editorial-ink);
-  font-family: "Newsreader", Georgia, serif;
+  font-family: "Bricolage", sans-serif;
   font-size: clamp(1.55rem, 2.2vw, 2.05rem);
   line-height: 1.45;
 }
@@ -1380,8 +1380,8 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-article-copy h2,
 .editorial-article-copy h3 {
   color: var(--editorial-ink);
-  font-family: "Newsreader", Georgia, serif;
-  font-weight: 400;
+  font-family: "Bricolage", sans-serif;
+  font-weight: 675;
   letter-spacing: -0.025em;
 }
 
@@ -1404,7 +1404,7 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-prose li,
 .editorial-article-copy p,
 .editorial-article-copy li {
-  color: #55574f;
+  color: #454d6d;
   line-height: 1.82;
 }
 
@@ -1465,7 +1465,7 @@ a:hover:not(.btn):not(.icon-btn) {
   border-radius: 0;
   background: var(--editorial-paper-deep);
   color: var(--editorial-ink);
-  font-family: "Newsreader", Georgia, serif;
+  font-family: "Bricolage", sans-serif;
   font-size: 1.45rem;
   line-height: 1.5;
 }
@@ -1481,7 +1481,7 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-prose pre,
 .editorial-article-copy pre {
   padding: 1.3rem;
-  border: 1px solid rgba(29, 32, 27, 0.12);
+  border: 1px solid #e1e3f2;
   border-radius: 0;
   background: #e7dfd1;
 }
@@ -1567,7 +1567,7 @@ a:hover:not(.btn):not(.icon-btn) {
 .editorial-page .footer {
   padding: 5rem 0;
   border-top: 0;
-  background: #141714;
+  background: #151b3d;
   color: rgba(244, 240, 231, 0.65);
 }
 
@@ -1621,9 +1621,9 @@ a:hover:not(.btn):not(.icon-btn) {
 }
 
 /* Shared browser affordances, including links outside the main page sections. */
-::selection { background: #26372f; color: #f4f0e7; }
+::selection { background: #344bd8; color: #f8f9ff; }
 :where(a, summary, button):focus-visible { outline: 2px solid #7e442d; outline-offset: 4px; }
-.footer :where(a, button):focus-visible { outline-color: #f4f0e7; }
+.footer :where(a, button):focus-visible { outline-color: #f8f9ff; }
 a { text-underline-offset: 0.2em; }
 .footer-actions > .btn { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {

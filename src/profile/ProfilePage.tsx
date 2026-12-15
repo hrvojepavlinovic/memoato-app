@@ -57,6 +57,7 @@ import {
 import type { CategoryWithStats, CategoryEventItem } from "../focus/types";
 import { useTheme } from "../theme/ThemeProvider";
 import type { ThemePreference } from "../theme/theme";
+import { PromptButton } from "../onboarding/PromptButton";
 import { Capacitor } from "@capacitor/core";
 
 const inputClassName =
@@ -1231,13 +1232,16 @@ export function ProfilePage() {
           hidden={activePanel !== "ai"}
           aria-labelledby="settings-api-keys"
         >
-          <h2 id="settings-api-keys">API keys</h2>
-          {privacy.mode === "local" ? (
-            <div className="text-sm text-neutral-500 dark:text-neutral-400">
-              Available in Cloud mode.
+          <h2 id="settings-api-keys">AI connections and API keys</h2>
+          {privacy.mode === "cloud" && (
+            <div className="profile-connect">
+              <p>Connect Codex from chat, then review access in your browser. You can revoke a connection below.</p>
+              <PromptButton />
+              <a className="other-clients" href="/connect">Manual setup and other clients</a>
             </div>
-          ) : (
-            <div className="space-y-4">
+          )}
+          <div className="space-y-4">
+              {privacy.mode !== "cloud" ? <p>New connections require Cloud mode. Existing cloud access can be revoked below.</p> : <>
               <div className="text-sm text-neutral-500 dark:text-neutral-400">
                 Create revocable keys for MCP clients and automations. Choose
                 exactly what each key can do.
@@ -1363,10 +1367,11 @@ export function ProfilePage() {
                 </div>
               ) : null}
 
+              </>}
               <div className="space-y-2">
                 {(q.data?.apiKeys ?? []).length === 0 ? (
                   <div className="text-sm text-neutral-500 dark:text-neutral-400">
-                    No API keys yet.
+                    No connections or API keys yet.
                   </div>
                 ) : (
                   (q.data?.apiKeys ?? []).map((key) => {
@@ -1441,7 +1446,6 @@ export function ProfilePage() {
                 )}
               </div>
             </div>
-          )}
         </section>
 
         <section

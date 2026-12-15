@@ -1,8 +1,10 @@
 "use client";
 
 import { useAuth } from "wasp/client/auth";
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import "./App.css";
+import "./onboarding/connection.css";
+import { pendingConnection } from "./onboarding/connectionReturn";
 import { Header } from "./shared/components/Header";
 import { useEffect } from "react";
 import { PrivacyProvider } from "./privacy/PrivacyProvider";
@@ -11,6 +13,8 @@ import { InstallBanner } from "./pwa/InstallBanner";
 
 export function App() {
   const { data: user } = useAuth();
+  const { pathname } = useLocation();
+  const requestId = user && pathname === "/" ? pendingConnection() : null;
   useEffect(() => {
     if (import.meta.env.DEV) return;
     if (!("serviceWorker" in navigator)) return;
@@ -41,7 +45,7 @@ export function App() {
               tabIndex={-1}
               className="memoato-page-content"
             >
-              <Outlet />
+              {requestId ? <Navigate replace to={"/connect?request=" + requestId} /> : <Outlet />}
             </main>
           </div>
           <InstallBanner />

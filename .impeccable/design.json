@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "title": "Memoato app",
+  "generatedAt": "2026-12-15T10:18:45.034844+00:00",
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "800px"
+      }
+    ],
+    "typographyMeta": {
+      "display": {
+        "displayName": "Bricolage",
+        "purpose": "Short headings and name"
+      }
+    }
+  },
+  "narrative": {
+    "northStar": "Travel journal",
+    "keyCharacteristics": [
+      "A dated original",
+      "A blue copy action",
+      "Direct web access"
+    ]
+  }
+}

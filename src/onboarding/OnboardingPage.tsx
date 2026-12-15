@@ -9,6 +9,7 @@ import {
 } from "wasp/client/operations";
 import { Button } from "../shared/components/Button";
 import { AppIcon } from "../shared/components/AppIcon";
+import { PromptButton } from "./PromptButton";
 import { completeOnboarding } from "./progress";
 import { usePrivacy } from "../privacy/PrivacyProvider";
 import { encryptUtf8ToEncryptedString } from "../privacy/crypto";
@@ -243,12 +244,19 @@ export function OnboardingPage() {
 
   return (
     <div className="memoato-onboarding">
-      <header>
-        <h1>A place to keep your context.</h1>
-        <p>
-          Remember life as it happens, or bring reliable context to your AI
-          tools. Choose where to begin.
-        </p>
+      <header className="first-memory">
+        <div>
+          <h1>{privacy.mode === "cloud" ? "Start in your AI chat." : "Save your first note."}</h1>
+          {privacy.mode === "cloud" ? <>
+            <p>Copy the prompt into Codex and approve the connection in your browser. Then tell it what to remember.</p>
+            <PromptButton />
+            <a className="other-clients" href="/connect">Other MCP clients and setup help</a>
+          </> : <p>Start writing in the web app. You can organize entries later.</p>}
+        </div>
+        <figure>
+          <img src="/vis.webp" width="1200" height="900" alt="" />
+          <figcaption>"Remember Café Luna in Vis. Go back for the lemon cake."</figcaption>
+        </figure>
       </header>
       <div className="memoato-start-paths">
         <button type="button" disabled={isSaving} onClick={() => start()}>
@@ -256,10 +264,10 @@ export function OnboardingPage() {
           <span>
             <strong>Start with a note</strong>
             <span>
-              Capture a moment, an idea or a conversation. No setup needed.
+              Write directly in Memoato. No AI client required.
             </span>
           </span>
-          <span aria-hidden="true">↗</span>
+          <AppIcon name="arrow" />
         </button>
         <button
           type="button"
@@ -270,11 +278,10 @@ export function OnboardingPage() {
           <span>
             <strong>Explore Context for AI</strong>
             <span>
-              Review sources and claims in a workspace, then build context for
-              your tools.
+              Review project sources in the separate, single-owner pilot.
             </span>
           </span>
-          <span aria-hidden="true">↗</span>
+          <AppIcon name="arrow" />
         </button>
       </div>
       {privacy.mode !== "cloud" ? (
@@ -285,11 +292,8 @@ export function OnboardingPage() {
           Context workspaces use separate cloud sources.
         </p>
       ) : null}
-      <section
-        className="memoato-optional-views"
-        aria-labelledby="optional-views-title"
-      >
-        <h2 id="optional-views-title">Want to track something, too?</h2>
+      <details className="memoato-optional-views" open={error ? true : undefined}>
+        <summary>Set up optional views</summary>
         <p>Optional views for numbers and habits. You can add these later.</p>
         {privacy.mode === "encrypted" && !canCreateEncrypted ? (
           <p className="memoato-inline-error">
@@ -348,7 +352,7 @@ export function OnboardingPage() {
               ? `Add ${selectedKeys.size} ${selectedKeys.size === 1 ? "view" : "views"} and continue`
               : "Select views to add"}
         </Button>
-      </section>
+      </details>
     </div>
   );
 }

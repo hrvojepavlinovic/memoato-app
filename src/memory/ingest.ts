@@ -190,6 +190,7 @@ export type ApiAuthContext = {
 export async function authenticateApiRequest(
   prisma: PrismaLike,
   req: any,
+  audience: "api" | "mcp" = "api",
 ): Promise<ApiAuthContext | null> {
   const token = getBearerToken(req);
   if (!token) return null;
@@ -200,6 +201,8 @@ export async function authenticateApiRequest(
       id: true,
       userId: true,
       scope: true,
+      mcpClientId: true,
+      accessExpiresAt: true,
       expiresAt: true,
       revokedAt: true,
     },
@@ -208,6 +211,7 @@ export async function authenticateApiRequest(
   if (apiKey) {
     const now = new Date();
     if (apiKey.revokedAt) return null;
+    if (apiKey.mcpClientId && (audience !== "mcp" || !apiKey.accessExpiresAt || apiKey.accessExpiresAt <= now)) return null;
     if (
       apiKey.expiresAt &&
       new Date(apiKey.expiresAt).getTime() <= now.getTime()
