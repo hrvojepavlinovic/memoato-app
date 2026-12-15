@@ -30,6 +30,10 @@ export type MemoryFact = {
   setCount?: number;
   confidence: number;
   note?: string;
+  recipient?: string;
+  occasion?: string;
+  year?: number;
+  item?: string;
   origin?: "deterministic" | "openrouter" | "client" | "catalog" | "human";
 };
 
@@ -49,6 +53,7 @@ export type CreateRawEntryRequest = {
   source?: string;
   tags?: string[];
   labels?: MemoryFact[];
+  labelsComplete?: boolean;
 };
 
 export type CategoryLite = {

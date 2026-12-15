@@ -4,6 +4,7 @@ import type {
   MemoryExtraction,
   MemoryFact,
 } from "./types";
+import { cleanUnit, factContext } from "./factContext";
 import { extractDeterministicMemoryFacts } from "./extract";
 import {
   extractWithOpenRouter,
@@ -21,6 +22,7 @@ import { triggerMemoryEmbeddingProjection } from "./embeddingQueue";
 import {
   ensureLabeledMemoryExtraction,
   ensureMemoryConcept,
+  normalizeMemoryFactLabel,
   extractCatalogMemoryFacts,
 } from "./labeling";
 import { triggerMemoryConceptEmbeddingProjection } from "./conceptEmbeddingQueue";
@@ -45,7 +47,10 @@ function normalizeKey(value: string | null | undefined): string {
 }
 
 function occurredOnFromDate(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  // Prisma serializes @db.Date in UTC. Preserve the server-local calendar day.
+  return new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
 }
 
 function parseOccurredAt(input: unknown): Date {
@@ -105,6 +110,7 @@ function parseClientLabels(input: unknown): MemoryFact[] {
         confidence:
           confidence == null ? 0.9 : Math.max(0, Math.min(1, confidence)),
         origin: "client",
+        ...factContext(raw),
       };
       if (typeof raw.domain === "string" && raw.domain.trim())
         fact.domain = raw.domain.trim().toLowerCase() as MemoryFact["domain"];
@@ -118,8 +124,7 @@ function parseClientLabels(input: unknown): MemoryFact[] {
         fact.categoryCandidates = categoryCandidates;
       const amount = parseNumber(raw.amount);
       if (amount != null) fact.amount = amount;
-      if (typeof raw.unit === "string" && raw.unit.trim())
-        fact.unit = raw.unit.trim();
+      fact.unit = cleanUnit(raw.unit);
       const durationMinutes = parseNumber(raw.durationMinutes);
       if (durationMinutes != null) fact.durationMinutes = durationMinutes;
       const sets = parseNumber(raw.sets);
@@ -156,6 +161,7 @@ export function parseCreateRawEntryRequest(
         : undefined,
     tags: parseStringArray((body as any).tags),
     labels: parseClientLabels((body as any).labels),
+    labelsComplete: (body as any).labelsComplete === true,
   };
 }
 
@@ -353,16 +359,44 @@ function mergeExtractions(
   if (!fallback || fallback.facts.length === 0) return primary;
   if (primary.facts.length === 0) return { ...fallback, parser: "hybrid" };
 
-  const seen = new Set(
-    primary.facts.map((fact) => normalizeKey(fact.canonical ?? fact.label)),
+  // A catalog match is a placeholder, not a reason to discard a price or a recipient.
+  const key = (fact: MemoryFact) => {
+    const normalized = normalizeMemoryFactLabel(fact);
+    if (normalized.conceptKey === "family.gift")
+      return JSON.stringify([
+        normalized.conceptKey,
+        fact.recipient,
+        fact.occasion,
+        fact.year,
+        fact.item,
+      ]);
+    if (normalized.conceptKey === "finance.purchase")
+      return JSON.stringify([normalized.conceptKey, fact.amount, fact.unit]);
+    return normalizeKey(fact.canonical ?? fact.label);
+  };
+  const existing = new Set(
+    primary.facts
+      .filter(
+        (fact) =>
+          fact.origin !== "catalog" &&
+          fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE,
+      )
+      .map(key),
   );
-  const extraFacts = fallback.facts.filter(
-    (fact) => !seen.has(normalizeKey(fact.canonical ?? fact.label)),
+  const additional = fallback.facts.filter((fact) => !existing.has(key(fact)));
+  const upgrades = new Set(
+    additional
+      .filter((fact) => fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE)
+      .map(key),
+  );
+  const retained = primary.facts.filter(
+    (fact) =>
+      fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE || !upgrades.has(key(fact)),
   );
   return {
     parser: "hybrid",
     parserVersion: `${primary.parserVersion}+${fallback.parserVersion}`,
-    facts: [...primary.facts, ...extraFacts],
+    facts: [...retained, ...additional],
     unknowns: Array.from(new Set([...primary.unknowns, ...fallback.unknowns])),
     provider: fallback.provider ?? primary.provider,
     model: fallback.model ?? primary.model,
@@ -587,6 +621,7 @@ function requestFromRawEntry(rawEntry: any): CreateRawEntryRequest {
           (tag: unknown): tag is string => typeof tag === "string",
         )
       : [],
+    labelsComplete: memory?.labelsComplete === true,
     labels: Array.isArray(memory?.clientLabels) ? memory.clientLabels : [],
   };
 }
@@ -599,6 +634,13 @@ function shouldUseOpenRouter(
   if (extraction.facts.length === 0) return true;
   if (
     extraction.facts.some((fact) => fact.confidence < MIN_AUTO_MATCH_CONFIDENCE)
+  )
+    return true;
+  if (
+    extraction.facts.some(
+      (fact) =>
+        fact.origin === "catalog" && fact.conceptKey === "finance.purchase",
+    )
   )
     return true;
   const words = rawText.trim().split(/\s+/).filter(Boolean);
@@ -682,6 +724,45 @@ async function claimProcessingRun(
   return claimed.count === 1 ? { ...run, status: "processing" } : null;
 }
 
+export async function extractEntryFacts(
+  request: CreateRawEntryRequest,
+  categories: CategoryLite[],
+) {
+  const clientExtraction: MemoryExtraction | null =
+    request.labels && request.labels.length > 0
+      ? {
+          parser: "client",
+          parserVersion: "mcp-client-labels-v2",
+          facts: request.labels,
+          unknowns: [],
+        }
+      : null;
+  if (
+    request.labelsComplete &&
+    clientExtraction &&
+    clientExtraction.facts.every(
+      (fact) => fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE,
+    )
+  ) {
+    return ensureLabeledMemoryExtraction(request.text, clientExtraction);
+  }
+  const deterministic = mergeExtractions(
+    extractDeterministicMemoryFacts(request.text),
+    extractCatalogMemoryFacts(request.text),
+  );
+  const baseExtraction = clientExtraction
+    ? mergeExtractions(clientExtraction, deterministic)
+    : deterministic;
+  const aiExtraction = shouldUseOpenRouter(request.text, baseExtraction)
+    ? await extractWithOpenRouter({ rawText: request.text, categories })
+    : null;
+  return ensureLabeledMemoryExtraction(
+    request.text,
+    mergeExtractions(baseExtraction, aiExtraction),
+    true,
+  );
+}
+
 export async function processRawMemoryEntry(args: {
   prisma: PrismaLike;
   rawEntryId: string;
@@ -742,29 +823,7 @@ export async function processRawMemoryEntry(args: {
       listCategories(args.prisma, rawEntry.userId),
       listAliases(args.prisma, rawEntry.userId),
     ]);
-    const clientExtraction: MemoryExtraction | null =
-      request.labels && request.labels.length > 0
-        ? {
-            parser: "client",
-            parserVersion: "mcp-client-labels-v1",
-            facts: request.labels,
-            unknowns: [],
-          }
-        : null;
-    const deterministic = mergeExtractions(
-      extractDeterministicMemoryFacts(request.text),
-      extractCatalogMemoryFacts(request.text),
-    );
-    const baseExtraction = clientExtraction
-      ? mergeExtractions(clientExtraction, deterministic)
-      : deterministic;
-    const aiExtraction = shouldUseOpenRouter(request.text, baseExtraction)
-      ? await extractWithOpenRouter({ rawText: request.text, categories })
-      : null;
-    const extraction = ensureLabeledMemoryExtraction(
-      request.text,
-      mergeExtractions(baseExtraction, aiExtraction),
-    );
+    const extraction = await extractEntryFacts(request, categories);
     const derivedEvents = await args.prisma.$transaction(
       async (tx: PrismaLike) => {
         const createdEvents: Array<{
@@ -960,8 +1019,7 @@ export async function processRawMemoryEntry(args: {
           data: {
             status: "complete",
             parserVersion: extraction.parserVersion,
-            provider:
-              extraction.provider ?? (aiExtraction ? "openrouter" : "local"),
+            provider: extraction.provider ?? "local",
             model: extraction.model ?? null,
             result: jsonValue({
               factCount: extraction.facts.length,
@@ -1052,6 +1110,7 @@ export async function createRawMemoryEntry(args: {
             tags: request.tags ?? [],
             apiKeyId: args.apiKeyId ?? null,
             clientLabels: request.labels ?? [],
+            labelsComplete: request.labelsComplete === true,
             processingStatus: "queued",
             derivedEventIds: [],
           },

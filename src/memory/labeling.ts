@@ -1,3 +1,4 @@
+import { explicitGift, explicitPayment } from "./factContext";
 import type { MemoryExtraction, MemoryFact, MemoryFactKind } from "./types";
 
 type PrismaLike = any;
@@ -241,6 +242,15 @@ export const MEMORY_CONCEPT_CATALOG: MemoryConceptDefinition[] = [
     autoExtract: true,
   },
   {
+    key: "family.gift",
+    displayName: "Gift",
+    domain: "family",
+    factKind: "context",
+    description:
+      "A gift, its recipient and occasion. A price belongs to a separate purchase.",
+    aliases: ["gift", "present for", "poklon", "dar"],
+  },
+  {
     key: "finance.purchase",
     displayName: "Purchase",
     domain: "finance",
@@ -306,6 +316,12 @@ export function memoryConceptsForText(text: string): MemoryConceptDefinition[] {
   return MEMORY_CONCEPT_CATALOG.filter(
     (concept) =>
       concept.autoExtract &&
+      !(
+        concept.key === "finance.purchase" &&
+        /\b(?:nisam|nisan|nije|bi|bih|mozda|nisu|nisu mi|da sam|never|not|would|hadn t) (?:kupio|kupila|kupia|kupija|bought)\b/.test(
+          normalized,
+        )
+      ) &&
       concept.aliases.some((alias) => containsPhrase(normalized, alias)),
   );
 }
@@ -319,12 +335,14 @@ function domainForKind(kind: MemoryFactKind): MemoryDomain {
 function conceptForFact(fact: MemoryFact): MemoryConceptDefinition | null {
   const exact = memoryConceptByKey(fact.conceptKey);
   if (exact) return exact;
-  const text = [
-    fact.canonical,
-    fact.label,
-    fact.note,
-    ...(fact.categoryCandidates ?? []),
-  ]
+  if (
+    fact.kind === "metric" &&
+    fact.unit &&
+    /^(EUR|USD|GBP|CAD|AUD|CHF|JPY|INR)$/.test(fact.unit) &&
+    /purchase|bought|kupnj/i.test(fact.label)
+  )
+    return memoryConceptByKey("finance.purchase");
+  const text = [fact.canonical, fact.label, ...(fact.categoryCandidates ?? [])]
     .filter(Boolean)
     .join(" ");
   const normalized = normalizeMemoryPhrase(text);
@@ -339,8 +357,15 @@ function conceptForFact(fact: MemoryFact): MemoryConceptDefinition | null {
 export function normalizeMemoryFactLabel(fact: MemoryFact): MemoryFact {
   const concept = conceptForFact(fact);
   if (concept) {
+    // Money belongs to a purchase only. A gift must never generate a second metric.
+    const normalized = { ...fact };
+    if (concept.key === "family.gift") {
+      normalized.kind = "context";
+      delete normalized.amount;
+      delete normalized.unit;
+    }
     return {
-      ...fact,
+      ...normalized,
       domain: concept.domain,
       conceptKey: concept.key,
       canonical: concept.displayName,
@@ -383,11 +408,13 @@ export function extractCatalogMemoryFacts(rawText: string): MemoryExtraction {
 export function ensureLabeledMemoryExtraction(
   rawText: string,
   extraction: MemoryExtraction,
+  recoverContext = false,
 ): MemoryExtraction {
   const sourceFacts =
     extraction.facts.length > 0
       ? extraction.facts
       : extractCatalogMemoryFacts(rawText).facts;
+  const fallback = recoverContext ? explicitGift(rawText) : undefined;
   const normalized = (
     sourceFacts.length > 0
       ? sourceFacts
@@ -403,13 +430,54 @@ export function ensureLabeledMemoryExtraction(
           },
         ]
   ).map(normalizeMemoryFactLabel);
+  if (fallback) {
+    if (
+      !normalized.some(
+        (fact) =>
+          fact.amount != null ||
+          (fact.conceptKey === "finance.purchase" && fact.origin !== "catalog"),
+      )
+    ) {
+      const payment = explicitPayment(rawText);
+      if (payment) normalized.push(normalizeMemoryFactLabel(payment));
+    }
+    const gifts = normalized.filter(
+      (fact) => fact.conceptKey === "family.gift",
+    );
+    if (gifts.length === 0) normalized.push(normalizeMemoryFactLabel(fallback));
+    else if (gifts.length === 1) {
+      const gift = gifts[0];
+      gift.recipient ??= fallback.recipient;
+      gift.occasion ??= fallback.occasion;
+      gift.year ??= fallback.year;
+      gift.item ??= fallback.item;
+    }
+  }
   const seen = new Set<string>();
   const facts = normalized.filter((fact) => {
+    if (
+      fact.origin === "catalog" &&
+      normalized.some(
+        (other) =>
+          other.origin !== "catalog" && other.conceptKey === fact.conceptKey,
+      )
+    )
+      return false;
+    if (
+      fact.conceptKey === "personal.note" &&
+      fact.origin === "catalog" &&
+      fallback
+    )
+      return false;
     const key = [
       fact.conceptKey,
       fact.amount ?? "",
       fact.unit ?? "",
       fact.setIndex ?? "",
+      fact.recipient ?? "",
+      fact.occasion ?? "",
+      fact.year ?? "",
+      fact.item ?? "",
       fact.setValues?.join(",") ?? "",
     ].join("|");
     if (seen.has(key)) return false;
@@ -418,7 +486,7 @@ export function ensureLabeledMemoryExtraction(
   });
   return {
     ...extraction,
-    parserVersion: `${extraction.parserVersion}+memory-labels-v1`,
+    parserVersion: `${extraction.parserVersion}+memory-labels-v2`,
     facts,
     unknowns:
       facts[0]?.conceptKey === "personal.note"
