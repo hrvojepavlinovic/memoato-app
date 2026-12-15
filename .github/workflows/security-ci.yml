@@ -79,3 +79,19 @@ jobs:
           cache-dependency-path: apps/mobile/package-lock.json
       - run: npm ci
       - run: npm audit --omit=dev
+
+  local-mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/memoato-mcp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/memoato-mcp/package-lock.json
+      - run: npm ci
+      - run: npm audit
+      - run: npm run build

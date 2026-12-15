@@ -1,7 +1,7 @@
 # Dependency security maintenance
 
-The public site, mobile wrapper and Wasp application have separate lockfiles.
-Security CI audits all three. Application CI audits development dependencies as
+The public site, mobile wrapper, local MCP bridge and Wasp application have separate lockfiles.
+Security CI audits all four. Application CI audits development dependencies as
 well as runtime dependencies; there are no advisory exclusions or reduced
 severity thresholds.
 

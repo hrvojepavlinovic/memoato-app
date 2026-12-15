@@ -32,8 +32,8 @@ read-only boundaries accurately.
 
 ## Brand Commitments
 
-Extend the approved memoato.com identity into app.memoato.com. Keep Memoato's
-existing mark and product name; preserve the distinction between original
+Extend the approved memoato.com identity into app.memoato.com. Use the shared blue speech bubble
+with the yellow glint and the existing product name. Preserve the distinction between original
 entries and derived facts. Avoid unnecessary disclosure triangles and repetitive
 boxed content, especially on mobile.
 

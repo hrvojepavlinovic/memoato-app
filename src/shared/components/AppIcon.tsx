@@ -9,6 +9,7 @@ export type AppIconName =
   | "check"
   | "copy"
   | "arrow"
+  | "mic"
   | "plug"
   | "moon";
 
@@ -17,6 +18,7 @@ export function AppIcon({ name }: { name: AppIconName }) {
     check: "m4 12 5 5L20 6",
     copy: "M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1",
     arrow: "M4 12h16m-7-7 7 7-7 7",
+    mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6",
     plug: "M7 3v5m10-5v5M5 8h14v4a7 7 0 0 1-14 0ZM12 19v3",
     today:
       "M8 3v4m8-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Zm3 9h3v3H8v-3Z",

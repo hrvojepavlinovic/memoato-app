@@ -172,3 +172,12 @@ cloudflared tunnel route dns -f memoato api.memoato.com
 ```
 
 If this prints something like `app.memoato.com.playgrnd.app`, your `cloudflared` login doesn’t have the `memoato.com` zone. Use the manual CNAME approach above in the Cloudflare dashboard.
+
+## Browser dictation
+
+The Today editor uses browser speech recognition after a user action.
+The web origin needs `microphone=(self)` in its Permissions-Policy response
+header. Keep camera and geolocation disabled. Keep microphone disabled on
+the API and unrelated origins. Verify both origins after Caddy changes.
+Browser permission is still required. Keyboard dictation and typing stay
+available in browsers without speech recognition.
