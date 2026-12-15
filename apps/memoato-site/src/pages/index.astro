@@ -1,297 +1,153 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import MemoryExamples from "../components/MemoryExamples.astro";
-import TrustAndStart from "../components/TrustAndStart.astro";
+import { mcpEndpoint, setupPrompt } from "../../../../src/onboarding/setupPrompt";
+import "../styles/home.css";
 
-const softwareJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "memoato",
-  operatingSystem: "Web",
-  applicationCategory: "LifestyleApplication",
-  url: "https://app.memoato.com",
-  description: "Personal memory and source-backed context for AI-assisted work.",
-  publisher: { "@id": "https://memoato.com/#organization" },
-  isAccessibleForFree: true,
-};
-const softwareJsonLdString = JSON.stringify(softwareJsonLd);
+const app = import.meta.env.PUBLIC_APP_URL || "https://app.memoato.com";
+const prompt = setupPrompt();
+const examples = [
+  { title: "At work", note: "We moved the release to Tuesday so support can be online.", question: "Why did we move the release?", answer: "To have support online when you launch on Tuesday.", date: "October 8" },
+  { title: "At home", note: "The spare mailbox key is in the blue tin above the fridge.", question: "Where did I put the spare mailbox key?", answer: "In the blue tin above the fridge.", date: "April 19" },
+  { title: "On the move", note: "A 20 minute walk after lunch cleared my head before the client call.", question: "What helped before my client call?", answer: "You took a 20 minute walk after lunch.", date: "May 6" },
+];
+const description = "Save a note in one AI chat and find it in another, with the original words and date. Connect Codex over MCP or write directly in Memoato.";
+const schema = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Memoato", operatingSystem: "Web", applicationCategory: "LifestyleApplication", url: "https://app.memoato.com", description, publisher: { "@id": "https://memoato.com/#organization" }, isAccessibleForFree: true };
 ---
 
-<BaseLayout
-  title="memoato — personal memory and context for AI"
-  description="Remember the details of your life and keep project knowledge connected to its sources. Personal memory and a context pilot for AI-assisted work, in one Memoato."
-  canonicalPath="/"
-  bodyClass="landing-v2"
->
-  <script slot="head" type="application/ld+json" set:html={softwareJsonLdString} />
+<BaseLayout title="Memoato | Personal memory across AI chats" description={description} canonicalPath="/" bodyClass="editorial-page memo-home">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <section class="m-frame opening" id="personal-memory" aria-labelledby="main-promise">
+    <div class="promise">
+      <h1 id="main-promise">Give your AI<br /><span>a memory.<svg aria-hidden="true" viewBox="0 0 360 23" preserveAspectRatio="none"><path fill="currentColor" d="M2 14C92 -1 232 -3 357 9L350 19C216 11 109 11 7 22L1 20Z"/></svg></span></h1>
+      <p>Save a detail in one chat. Find it in another, even when you switch AI tools. Memoato keeps your original words and the date.</p>
+      <div class="start-actions">
+        <button type="button" class="copy-action" data-copy="prompt" data-track="copy-setup-prompt">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></svg>
+          <span>Copy setup prompt</span>
+        </button>
+        <a class="web-link" href={app + "/signup"} data-track="start-web">
+          Use the web app <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div class="copy-guidance" aria-live="polite">
+        <span data-guidance>Paste into Codex or a compatible MCP client.</span>
+        <a href="#setup">View prompt</a>
+      </div>
+      <noscript><a href="#setup">Select the setup prompt below to copy it manually.</a></noscript>
+    </div>
 
-  <div class="landing-shell">
-    <section class="memo-hero" aria-labelledby="hero-title">
-      <div class="landing-container">
-        <div class="memo-hero-intro">
-          <h1 id="hero-title"><span>Memory for life.</span><span>Context for AI.</span></h1>
-          <p class="hero-intro">Keep the details of your day and the knowledge behind your work. Original sources stay connected to what Memoato remembers.</p>
+    <figure class="postcard" aria-label="Example of a saved memory">
+      <div class="print">
+        <img src="/vis.webp" width="1200" height="900" alt="A small café with a striped awning and blue door on the waterfront in Vis" fetchpriority="high" />
+      </div>
+      <figcaption class="exchange">
+        <p class="question">What was that café in Vis called?</p>
+        <div class="response">
+          <span class="memo-stamp"><img src="/logo.png" width="24" height="24" alt="Memoato" /></span>
+          <div>
+            <p><strong>Café Luna</strong>, by the harbor. You wrote that the lemon cake was worth going back for.</p>
+            <details class="original">
+              <summary>Original note · June 12 <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></summary>
+              <blockquote>"Vis, Café Luna by the harbor. Blue door. Come back for the lemon cake."</blockquote>
+            </details>
+          </div>
         </div>
-        <div class="memo-entry-paths">
-          <article class="memo-entry" id="personal-memory" aria-labelledby="personal-title">
-            <h2 id="personal-title">Personal memory</h2>
-            <p>Capture the details of your day. Find them later, with the original note.</p>
-            <a class="memo-button memo-button-primary" href="https://app.memoato.com" rel="noreferrer" referrerpolicy="no-referrer">
-              Start remembering
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"></path></svg>
-            </a>
-            <span class="memo-entry-status">Personal app · Free while we’re early</span>
-          </article>
-          <article class="memo-entry" aria-labelledby="ai-title">
-            <h2 id="ai-title">AI &amp; team context</h2>
-            <p>Keep project knowledge grounded in sources. Give AI context you can check.</p>
-            <a class="memo-button memo-button-primary" href="#ai-context">
-              Explore AI context
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"></path></svg>
-            </a>
-            <span class="memo-entry-status">Context pilot · Read-only sources</span>
-          </article>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="how-it-works" class="demo-band" aria-labelledby="examples-title">
+    <div class="m-frame demo-grid">
+      <div>
+        <h2 id="examples-title">What would you<br /> like to remember?</h2>
+        <p>Ask your AI to save something, or write it in Memoato. Later, ask a question in a fresh chat and check the answer against your note.</p>
+        <div class="example-tabs" role="group" aria-label="Choose an example">
+          {examples.map((item, index) => <button type="button" aria-pressed={index === 0 ? "true" : "false"} data-example={index}>{item.title}</button>)}
         </div>
       </div>
-    </section>
+      <div class="notebook" aria-live="polite">
+        {examples.map((item, index) => (
+          <dl hidden={index !== 0} data-sheet={index}>
+            <div><dt>Your note · {item.date}</dt><dd>{item.note}</dd></div>
+            <div><dt>In a new chat</dt><dd>{item.question}</dd></div>
+            <div><dt>Answer from your note</dt><dd>{item.answer}</dd></div>
+          </dl>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <MemoryExamples />
+  <section class="m-frame setup-grid" id="setup" aria-labelledby="setup-title">
+    <div>
+      <h2 id="setup-title">Start in your chat.</h2>
+      <ol class="guide">
+        <li><strong>Copy the prompt into Codex.</strong><p>It asks Codex to add Memoato using the Model Context Protocol (MCP).</p></li>
+        <li><strong>Sign in and approve access.</strong><p>Check what the client can read and save. Keep passwords and API keys out of chat.</p></li>
+        <li><strong>Tell it what to remember.</strong><p>Try "Remember that I like a window seat." Then open a new chat and ask "Which seat do I like?"</p></li>
+      </ol>
+      <a class="m-link" href="/help#connect-mcp">Setting up another MCP client?</a>
+    </div>
+    <div class="prompt-sheet">
+      <label for="prompt">Setup prompt</label>
+      <textarea id="prompt" readonly rows="7" spellcheck="false">{prompt}</textarea>
+      <button type="button" class="copy-action" data-copy="prompt" data-track="copy-setup-prompt"><span>Copy setup prompt</span></button>
+      <p role="status" data-prompt-status></p>
+      <div class="server-address"><span>Remote MCP server</span><code>{mcpEndpoint}</code></div>
+    </div>
+  </section>
 
-    <TrustAndStart />
-
-  </div>
-
-  <style is:global>
-    .landing-v2 {
-      --paper: #f4f0e7;
-      --paper-deep: #e9e2d5;
-      --ink: #1d201b;
-      --soft-ink: #5f6259;
-      --sage: #87937b;
-      --forest: #26372f;
-      --rust: #b75e3b;
-      --blue: #637a87;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-    }
-
-    .landing-v2 .landing-shell {
-      overflow: hidden;
-      background: var(--paper);
-    }
-
-    .landing-v2 .landing-container {
-      width: min(100% - 2rem, 1180px);
-      margin-inline: auto;
-    }
-
-    .landing-v2 .topbar {
-      background: rgba(244, 240, 231, 0.9);
-      border-color: rgba(29, 32, 27, 0.12);
-      box-shadow: none;
-      backdrop-filter: blur(18px);
-    }
-
-    .landing-v2 .topbar-inner {
-      max-width: 1180px;
-      padding-top: 1.15rem;
-      padding-bottom: 1.15rem;
-    }
-
-    .landing-v2 .brand {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 500;
-    }
-
-    .landing-v2 .logo {
-      width: 30px;
-      height: 30px;
-    }
-
-    .landing-v2 .navlinks {
-      gap: 0.2rem;
-    }
-
-    .landing-v2 .navlinks .btn,
-    .landing-v2 .header-actions .icon-btn {
-      background: transparent;
-      color: var(--soft-ink);
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-
-    .landing-v2 .header-actions > .btn.primary {
-      min-height: 38px;
-      padding-inline: 1.15rem;
-      border-radius: 999px;
-      background: var(--ink);
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-
-    .memo-hero {
-      padding: 4rem 0 3.5rem;
-      border-bottom: 1px solid rgba(29, 32, 27, 0.12);
-    }
-
-    .memo-hero-intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      align-items: end;
-      gap: 4rem;
-    }
-
-    .memo-hero h1 span { display: block; }
-
-    .memo-entry-paths {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4rem;
-      margin-top: 3rem;
-    }
-
-    .memo-entry {
-      min-width: 0;
-      border-top: 1px solid rgba(29, 32, 27, 0.25);
-      padding-top: 1.4rem;
-      scroll-margin-top: 6rem;
-    }
-
-    .memo-entry h2 {
-      margin: 0;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 2.2rem;
-      font-weight: 400;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-    }
-
-    .memo-entry p {
-      max-width: 42ch;
-      min-height: 3.3em;
-      margin: 0.75rem 0 1.25rem;
-      color: var(--soft-ink);
-      font-size: 1.0625rem;
-      line-height: 1.65;
-    }
-
-    .memo-entry-status {
-      display: block;
-      margin-top: 0.65rem;
-      color: var(--soft-ink);
-      font-size: 0.9375rem;
-      line-height: 1.5;
-    }
-
-    .memo-hero h1 {
-      margin: 0;
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 400;
-      letter-spacing: -0.035em;
-    }
-
-    .memo-hero h1 {
-      font-size: clamp(3rem, 6.7vw, 5.75rem);
-      line-height: 1.03;
-    }
-
-    .hero-intro {
-      max-width: 39ch;
-      margin: 0 0 0.25rem;
-      color: var(--soft-ink);
-      font-size: 1.2rem;
-      line-height: 1.65;
-    }
-
-    .memo-button {
-      display: inline-flex;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      align-items: center;
-      justify-content: center;
-      gap: 0.8rem;
-      min-height: 54px;
-      padding: 0.9rem 1.5rem;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: transform 180ms ease, background 180ms ease, color 180ms ease;
-    }
-
-    .landing-shell :is(h1, h2, h3) {
-      overflow-wrap: anywhere;
-      hyphens: auto;
-    }
-
-    .memo-button:hover {
-      transform: translateY(-2px);
-      text-decoration: none !important;
-    }
-
-    .memo-button svg {
-      width: 19px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .memo-button-primary {
-      background: var(--ink);
-      color: white;
-    }
-
-    .memo-button-primary:hover {
-      background: var(--forest);
-    }
-
-    .landing-shell :is(a, summary):focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 5px;
-    }
-
-    .landing-v2 .footer {
-      padding: 5rem 0;
-      border-top: 0;
-      background: #141714;
-      color: rgba(244, 240, 231, 0.65);
-    }
-
-    .landing-v2 .footer-grid {
-      max-width: 1180px;
-    }
-
-    .landing-v2 .footer .brand,
-    .landing-v2 .footer a {
-      color: var(--paper);
-    }
-
-    .landing-v2 .footer .btn,
-    .landing-v2 .footer .icon-btn {
-      border: 1px solid rgba(244, 240, 231, 0.16);
-      background: transparent;
-      color: var(--paper);
-    }
-
-    @media (max-width: 760px) {
-      .landing-v2 .landing-container {
-        width: min(100% - 2.4rem, 1180px);
-      }
-
-      .memo-hero { padding: 2.5rem 0 3rem; }
-      .memo-hero-intro { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-      .memo-hero h1 { font-size: clamp(2.6rem, 10vw, 4.5rem); }
-      .hero-intro { font-size: 1.0625rem; max-width: 45ch; }
-      .memo-entry-paths { grid-template-columns: minmax(0, 1fr); gap: 2rem; margin-top: 2rem; }
-      .memo-entry { padding-top: 1.25rem; }
-      .memo-entry h2 { font-size: 1.9rem; }
-      .memo-entry p { min-height: 0; font-size: 1rem; margin-bottom: 1rem; }
-      .memo-entry-status { font-size: 0.875rem; }
-
-    }
-
-  </style>
+  <section class="more" aria-labelledby="more-title">
+    <div class="m-frame more-grid">
+      <h2 id="more-title">Your notes,<br />your choice.</h2>
+      <div>
+        <details>
+          <summary>Can I use Memoato without an AI chat?</summary>
+          <p>Yes. <a href={app + "/signup"}>Open the web app</a>, write a note in Today and save. Use Memory to browse your originals, or Recall to ask a question in Cloud mode.</p>
+        </details>
+        <details>
+          <summary>What can my AI client see?</summary>
+          <p>With read access, a client can search your cloud notes. With logging access, it can list your categories and save entries. Revoke a connection in Profile under AI &amp; API.</p>
+          <p>Cloud notes may be sent to AI providers for processing. Local-only and encrypted category logging are separate from MCP. <a href="/privacy-first">Compare privacy modes</a>.</p>
+        </details>
+        <details id="ai-context">
+          <summary>Can I connect project sources?</summary>
+          <p>The separate Context pilot supports a single owner and read-only GitHub and Linear sources. Review claims before sharing project context. Personal connections do not grant project access. <a href="/help#context-pilot">Explore the pilot</a>.</p>
+        </details>
+        <details><summary>How much does it cost?</summary><p>Personal use is free while Memoato is in early access. Your AI client may have its own fees or plan requirements.</p></details>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import { copyPublicText } from "../../../../src/onboarding/setupPrompt";
+  const prompt = document.querySelector<HTMLTextAreaElement>("#prompt")!;
+  const guidance = document.querySelector<HTMLElement>("[data-guidance]")!;
+  const status = document.querySelector<HTMLElement>("[data-prompt-status]")!;
+  document.querySelectorAll<HTMLButtonElement>('[data-copy="prompt"]').forEach(button => {
+    button.addEventListener("click", async () => {
+      const copied = await copyPublicText(prompt.value);
+      if (copied) {
+        button.querySelector("span")!.textContent = "Prompt copied";
+        status.textContent = guidance.textContent = "Paste into Codex, then sign in and review access.";
+        window.setTimeout(() => { button.querySelector("span")!.textContent = "Copy setup prompt"; }, 4000);
+      } else {
+        status.textContent = "Select the prompt and choose Copy, or press Ctrl+C or ⌘C.";
+        prompt.focus();
+        prompt.select();
+      }
+    });
+  });
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-example]");
+  tabs.forEach(tab => tab.addEventListener("click", () => {
+    tabs.forEach(item => item.setAttribute("aria-pressed", String(item === tab)));
+    document.querySelectorAll<HTMLElement>("[data-sheet]").forEach(sheet => {
+      sheet.hidden = sheet.dataset.sheet !== tab.dataset.example;
+    });
+  }));
+  function showPilot() {
+    if (location.hash === "#ai-context") document.querySelector<HTMLDetailsElement>("#ai-context")!.open = true;
+  }
+  showPilot();
+  window.addEventListener("hashchange", showPilot);
+</script>

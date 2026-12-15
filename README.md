@@ -1,6 +1,11 @@
 # Memoato
 
-A private memory layer for the details of your life. Write what happened in your own words; Memoato preserves the original, extracts useful facts, and helps you recall the context later.
+Save a detail in one chat. Find it in another with the original words and date.
+
+[Copy the setup prompt](https://memoato.com/#setup) into Codex or a compatible
+MCP client. Review the permissions in Memoato, then tell the client what to
+remember. You can also [write directly in Memoato](https://app.memoato.com/).
+See the [remote MCP setup](docs/DEV_SETUP.md#remote-mcp) for other clients.
 
 - Product spec: `docs/PRODUCT_SPEC.md`
 - Import plan (JSON export): `docs/IMPORT_PLAN.md`

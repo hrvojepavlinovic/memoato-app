@@ -1,0 +1,375 @@
+/* One set of affordances for setup, approval and direct writing. */
+.memoato-page-content
+  :is(
+    h1,
+    .memoato-auth h2,
+    .memoato-recent h2,
+    .memoato-capture label,
+    .connection-view h2
+  ) {
+  font-family: "Bricolage", sans-serif;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.memoato-page-content :is(h1, .memoato-auth h2) {
+  line-height: 1.08;
+}
+.memoato-app-shell :is(input, textarea) {
+  caret-color: var(--memoato-accent);
+}
+.memoato-app-shell :is(textarea, input)::placeholder {
+  color: var(--memoato-muted);
+  opacity: 1;
+}
+.memoato-app-shell summary:focus-visible {
+  outline: 2px solid var(--memoato-accent);
+  outline-offset: 3px;
+}
+.memoato-header .memoato-connect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-inline: 0.8rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--memoato-accent);
+  background: var(--memoato-selected);
+  border-radius: 10px;
+}
+.memoato-header .memoato-connect:is(:hover, [aria-current]) {
+  color: var(--memoato-bg);
+  background: var(--memoato-accent);
+}
+.memoato-header .memoato-icon-button:hover {
+  background: var(--memoato-selected);
+}
+.memoato-navigation a:hover {
+  background: var(--memoato-selected);
+}
+.memoato-auth-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.86;
+  object-fit: cover;
+  height: auto;
+  border-radius: 16px;
+}
+.memoato-auth-layout .memoato-auth-form-region {
+  background: var(--memoato-panel);
+  border-radius: 16px;
+  padding: clamp(1.35rem, 2.45vw, 2.25rem);
+  box-shadow:
+    0 12px 42px #1218530e,
+    0 1px 5px #10133e09;
+}
+.memoato-auth-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 436px);
+}
+.memoato-return-notice {
+  background: var(--memoato-selected);
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1.4rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.first-memory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  padding-block: 1rem;
+}
+.first-memory figure {
+  position: relative;
+  padding: 0.58rem;
+  background: var(--memoato-panel);
+  box-shadow:
+    0 14px 36px #161e5417,
+    0 1px 5px #151b531c;
+  transform: rotate(2deg);
+  margin: 0.5rem;
+}
+.first-memory figure img {
+  width: 100%;
+  aspect-ratio: 1.58;
+  object-fit: cover;
+  height: auto;
+}
+.first-memory figure::before {
+  content: "";
+  position: absolute;
+  background: #ffda60ea;
+  width: 6rem;
+  height: 1.6rem;
+  left: calc(50% - 3rem);
+  transform: rotate(-7deg);
+  top: -0.6rem;
+}
+.first-memory figcaption {
+  font-size: 0.93rem;
+  padding: 1rem 0.7rem 0.65rem;
+  line-height: 1.55;
+}
+.prompt-controls,
+.connection-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-top: 1.45rem;
+}
+.memoato-prompt :is(.prompt-copy, .prompt-toggle),
+.connection-links a,
+.other-clients,
+.today-search {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.55rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+  color: var(--memoato-accent);
+}
+.memoato-prompt .prompt-copy {
+  border-radius: 11px;
+  padding: 0 1.15rem;
+  background: var(--memoato-accent);
+  color: var(--memoato-bg);
+  min-height: 49px;
+  font-size: 1rem;
+}
+.prompt-copy:hover {
+  opacity: 0.9;
+}
+.prompt-toggle:hover,
+.connection-view a,
+.other-clients:hover,
+.today-search:hover,
+.memoato-recent-empty a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.memoato-prompt [role="status"]:empty {
+  display: none;
+}
+.memoato-prompt [role="status"]:not(:empty) {
+  font-size: 0.875rem;
+  color: var(--memoato-muted);
+  line-height: 1.6;
+  margin-top: 0.75rem;
+}
+.memoato-prompt textarea:not([hidden]) {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  background: var(--memoato-panel);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  border-radius: 10px;
+  border: 1px solid var(--memoato-line);
+  margin-top: 0.6rem;
+  resize: vertical;
+}
+.profile-connect {
+  margin-block: 1rem;
+}
+.profile-connect p {
+  color: var(--memoato-muted);
+  font-size: 0.94rem;
+}
+.connection-view {
+  width: min(100% - 2.5rem, 600px);
+  margin: clamp(2rem, 7vh, 5rem) auto;
+  overflow-wrap: anywhere;
+}
+.connection-view h1 {
+  font-size: clamp(2.15rem, 5vw, 3.2rem);
+}
+.connection-view h2 {
+  font-size: 1.45rem;
+  margin: 2rem 0 0.45rem;
+}
+.connection-view p,
+.connection-view ul {
+  margin-block: 1rem;
+  color: var(--memoato-muted);
+  line-height: 1.7;
+}
+.connection-view ul {
+  padding: 0.85rem 1.25rem 0.85rem 2.45rem;
+  list-style: disc;
+  color: var(--memoato-ink);
+  background: var(--memoato-selected);
+  border-radius: 12px;
+}
+.connection-view li + li {
+  margin-top: 0.65rem;
+}
+.connection-view a {
+  color: var(--memoato-accent);
+}
+.connection-view code {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--memoato-ink);
+}
+.connection-view [role="alert"] {
+  color: #b2263e;
+}
+.dark .connection-view [role="alert"] {
+  color: #ffa6ad;
+}
+.today-search {
+  margin-left: auto;
+}
+.memoato-writing {
+  margin-top: 1.2rem;
+  background: var(--memoato-panel);
+  border: 1px solid var(--memoato-line);
+  border-radius: 14px;
+}
+.memoato-writing:focus-within {
+  outline: 2px solid var(--memoato-accent);
+  outline-offset: 2px;
+}
+.memoato-capture-actions button {
+  min-width: 7rem;
+  border-radius: 10px;
+}
+.memoato-capture label,
+.memoato-recent-heading h2 {
+  font-size: 1.36rem;
+}
+.memoato-recent-heading {
+  margin: -0.55rem 0 0.8rem;
+}
+.memoato-recent-heading a,
+.memoato-recent-empty a {
+  color: var(--memoato-accent);
+}
+.memoato-recent-empty {
+  padding-block: 1rem;
+  max-width: 35ch;
+  font-size: 1rem;
+}
+.memoato-recent-entry {
+  position: relative;
+}
+.memoato-entry-meta {
+  align-items: baseline;
+}
+.memoato-entry-meta time {
+  font-weight: 650;
+  color: var(--memoato-accent);
+}
+.memoato-memory-summary:not(:first-child) {
+  margin-top: 0.75rem;
+}
+@media (min-width: 1050px) {
+  .memoato-navigation a {
+    gap: 0.48rem;
+  }
+  .memoato-navigation svg {
+    display: block;
+  }
+}
+@media (max-width: 960px) {
+  .memoato-connect span {
+    display: none;
+  }
+  .memoato-header .memoato-connect {
+    padding-inline: 0;
+  }
+  .memoato-header-inner {
+    gap: 0.4rem;
+  }
+}
+@media (max-width: 800px) {
+  .memoato-auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.6rem 1.15rem 3rem;
+  }
+  .memoato-auth-layout .memoato-auth-form-region {
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
+  .first-memory {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    padding-block: 0;
+  }
+  .first-memory figure {
+    display: none;
+  }
+  .memoato-navigation {
+    background: var(--memoato-panel);
+  }
+  .memoato-onboarding {
+    max-width: 600px;
+  }
+}
+@media (max-width: 480px) {
+  .memoato-today-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 0.5rem;
+  }
+  .memoato-today-heading > p {
+    grid-column: 1/-1;
+    margin: 0.1rem 0 0;
+  }
+  .today-search {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 0.85rem;
+  }
+  .memoato-brand {
+    gap: 0.45rem;
+  }
+  .memoato-brand span {
+    font-size: 1.36rem;
+  }
+  .memoato-brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .memoato-header-actions {
+    gap: 0;
+  }
+  .memoato-prompt .prompt-copy {
+    font-size: 0.94rem;
+    padding: 0 1rem;
+  }
+  .memoato-prompt .prompt-toggle {
+    font-size: 0.86rem;
+  }
+  .memoato-capture label {
+    font-size: 1.28rem;
+  }
+}
+.memoato-app-shell .memoato-view-tile {
+  border-radius: 14px;
+  background: var(--memoato-panel);
+  border-color: var(--memoato-line);
+  box-shadow: none;
+}
+.memoato-app-shell .memoato-view-tile:is(:hover, :focus-within) {
+  border-color: var(--memoato-accent);
+}
+.memoato-view-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  background: var(--memoato-selected);
+  color: var(--memoato-accent);
+}

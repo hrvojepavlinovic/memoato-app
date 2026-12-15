@@ -27,6 +27,7 @@ import {
 import type { BucketAggregation, GoalDirection } from "./types";
 import { QuickLogDialog } from "./components/QuickLogDialog";
 import { TodayMemoryPanel } from "../memory/components/TodayMemoryPanel";
+import { AppIcon } from "../shared/components/AppIcon";
 import { isOnboardingComplete } from "../onboarding/progress";
 
 function formatValue(v: number): string {
@@ -452,7 +453,7 @@ function CoachCard({
                     style={{ borderColor: accent }}
                     aria-hidden="true"
                   >
-                    <div className="text-lg leading-none">{c.emoji ?? ""}</div>
+                    <div className="text-lg leading-none">{c.emoji?.trim() || <AppIcon name={c.slug === "notes" ? "memory" : "views"} />}</div>
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-neutral-950 dark:text-neutral-100">{displayTitle}</div>
@@ -496,7 +497,7 @@ function CoachCard({
                     style={{ borderColor: accent }}
                     aria-hidden="true"
                   >
-                    <div className="text-lg leading-none">{c.emoji ?? ""}</div>
+                    <div className="text-lg leading-none">{c.emoji?.trim() || <AppIcon name={c.slug === "notes" ? "memory" : "views"} />}</div>
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-neutral-950 dark:text-neutral-100">{displayTitle}</div>
@@ -891,6 +892,7 @@ export function HomePage() {
       <header className="memoato-today-heading">
         <h1>Today</h1>
         <p>{new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
+        {privacy.mode === "cloud" && <Link className="today-search" to="/recall">Find a memory <AppIcon name="recall" /></Link>}
       </header>
 
       <TodayMemoryPanel onOpenLegacyCapture={() => openQuickLog(null)} />
@@ -988,7 +990,7 @@ export function HomePage() {
               </div>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-neutral-500">{orderMode ? "Reorder your views." : "The same life, organized when you need it."}</p>
+          <p className="mt-1 text-sm text-neutral-500">{orderMode ? "Reorder your views." : "See your notes and activity by category."}</p>
         </div>
         <div className="flex items-center gap-2">
           {orderMode ? (
@@ -1063,7 +1065,6 @@ export function HomePage() {
                   Add
                 </ButtonLink>
               </div>
-              <div className="hidden text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500 sm:block">Select a view</div>
             </>
           )}
         </div>
@@ -1109,7 +1110,7 @@ export function HomePage() {
                     style={{ borderColor: accent }}
                     aria-hidden="true"
                   >
-                    <div className="text-lg leading-none">{c.emoji ?? ""}</div>
+                    <div className="text-lg leading-none">{c.emoji?.trim() || <AppIcon name={c.slug === "notes" ? "memory" : "views"} />}</div>
                   </div>
 
                   <div className="min-w-0">
@@ -1144,7 +1145,7 @@ export function HomePage() {
               return (
                 <div
                   key={c.id}
-                  className="card group relative z-0 flex min-h-24 flex-col justify-between gap-3 overflow-hidden p-4 hover:border-neutral-950 dark:hover:border-neutral-200 sm:min-h-28"
+                  className="memoato-view-tile card group relative z-0 flex min-h-24 flex-col justify-between gap-3 overflow-hidden p-4 hover:border-neutral-950 dark:hover:border-neutral-200 sm:min-h-28"
                   style={{
                     borderColor: goalReached ? accent : undefined,
                     backgroundColor: goalBg ?? undefined,
@@ -1157,16 +1158,14 @@ export function HomePage() {
                     aria-label={`Open ${displayTitle}`}
                   />
 
-                  <div className="absolute inset-x-0 top-0 h-[2px] opacity-70 transition-opacity group-hover:opacity-100" style={{ backgroundColor: accent }} aria-hidden="true" />
-
                   <div className="relative flex items-start gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div
-                        className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-[3px] border bg-white dark:bg-neutral-950"
-                        style={{ borderColor: accent }}
+                        className="memoato-view-mark"
+                        style={{ color: resolveAccentForTheme(c.accentHex, theme.isDark) || undefined }}
                         aria-hidden="true"
                       >
-                        <div className="text-lg leading-none">{c.emoji ?? ""}</div>
+                        <div className="text-lg leading-none">{c.emoji?.trim() || <AppIcon name={c.slug === "notes" ? "memory" : "views"} />}</div>
                       </div>
 	                      <div className="min-w-0">
 	                        <div className="flex items-center gap-2">

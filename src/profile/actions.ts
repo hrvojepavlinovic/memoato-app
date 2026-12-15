@@ -400,7 +400,7 @@ export const createApiKey: CreateApiKey<
     ? (args.access as ApiKeyAccess)
     : "logging";
   const activeCount = await prisma.apiKey.count({
-    where: { userId, revokedAt: null },
+    where: { userId, revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
   });
   if (activeCount >= 10) {
     throw new HttpError(400, "Revoke an existing API key before creating another.");

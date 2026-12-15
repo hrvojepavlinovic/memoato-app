@@ -10,7 +10,7 @@ const faqJsonLd = {
       name: "How do I log something in Memoato?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Open Quick Log in Cloud mode and write what happened naturally. In Cloud mode, Memoato saves the raw note first, then processes useful categories and details in the background.",
+        text: "Open Today in Cloud mode and write what happened naturally. In Cloud mode, Memoato saves the raw note first, then processes useful categories and details in the background.",
       },
     },
     {
@@ -50,7 +50,7 @@ const faqJsonLd = {
       name: "Can I connect Codex or Claude?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "In Cloud mode, create a scoped API key under Profile → API keys. Connect a remote MCP client to https://api.memoato.com/mcp using bearer authentication. Client support varies.",
+        text: "Copy the setup prompt into Codex and approve the connection in your browser. Alternatively, create a scoped key under Profile → AI & API. Use https://api.memoato.com/mcp in your remote MCP client. Client support varies.",
       },
     },
   ],
@@ -78,7 +78,7 @@ const faqJsonLdString = JSON.stringify(faqJsonLd);
 
   <h2 id="first-note">Write your first note</h2>
   <p>
-    Sign in to <a href="https://app.memoato.com">Memoato</a>. In Cloud mode, open <strong>Quick Log</strong>, write what happened in your own words, and save it. Memoato saves
+    Sign in to <a href="https://app.memoato.com">Memoato</a>. In Cloud mode, open <strong>Today</strong>, write what happened in your own words, and save it. Memoato saves
     the original note immediately. Useful structure can appear afterward without making you wait at capture time.
   </p>
 
@@ -130,12 +130,20 @@ const faqJsonLdString = JSON.stringify(faqJsonLd);
   <p>Open <strong>Profile → Privacy</strong> to review or switch modes. Read <a href="/privacy-first">how the modes differ</a> before switching: local-only mode deletes your account’s server data. The natural-language cloud memory and MCP flow are separate from encrypted and local category logging.</p>
 
   <h2 id="connect-mcp">Connect an AI client through MCP</h2>
+  <h3>Codex and desktop clients</h3>
+  <ol class="mcp-steps">
+    <li><a href="/#setup">Copy the setup prompt</a> and paste it into Codex. Or run <code>codex mcp add memoato --url https://api.memoato.com/mcp</code> in a terminal.</li>
+    <li>Sign in to Memoato in your browser. Check the client, callback and permissions before allowing access. Only approve a connection you just started. If the browser did not open, run <code>codex mcp login memoato</code>.</li>
+    <li>Start a new chat if needed. Ask which Memoato tools are available. You need <code>memoato_create_entry</code> to save and <code>memoato_search_entries</code> to find notes.</li>
+  </ol>
+  <p>Other desktop clients can use the remote server URL with OAuth and a loopback callback. If your client cannot add connections from chat, use its MCP settings. If the callback is unsupported, use the manual option below or <a href="https://app.memoato.com/">write in Memoato</a>.</p>
+  <h3>Manual setup with an API key</h3>
   <p>
     Use Cloud mode and a client that supports remote MCP with bearer authentication. Support depends on the client
-    and its plan; an ordinary chat window does not automatically connect to Memoato.
+    and its plan.
   </p>
   <ol class="mcp-steps">
-    <li>Sign in to <a href="https://app.memoato.com/profile">Memoato → Profile → API keys</a>. Name the key for your client.</li>
+    <li>Sign in to <a href="https://app.memoato.com/profile#ai">Memoato → Profile → AI &amp; API</a>. Name the key for your client.</li>
     <li>Choose <strong>Logging only</strong>, <strong>Recall only</strong>, or <strong>Log and recall</strong>. Use the smallest access you need. <strong>Context packets only</strong> is for an already configured Context pilot workspace.</li>
     <li>Create the key and copy it once. Add <code>https://api.memoato.com/mcp</code> as a remote MCP server in your client, with <code>Authorization: Bearer YOUR_API_KEY</code>. Replace the placeholder with your key in the client’s private connection settings.</li>
     <li>Check the connection by asking the client to list its available Memoato tools. Only tools allowed by the key’s scope should appear. Review any proposed write before approving it.</li>

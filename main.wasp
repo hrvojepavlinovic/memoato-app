@@ -8,18 +8,18 @@ app memoato {
     "<link rel='icon' type='image/png' sizes='32x32' href='/favicon-32x32.png' />",
     "<link rel='icon' type='image/png' sizes='16x16' href='/favicon-16x16.png' />",
     "<link rel='apple-touch-icon' sizes='180x180' href='/apple-touch-icon.png?v=7' />",
-    "<link rel='manifest' href='/manifest.json?v=8' />",
-    "<meta name='theme-color' content='#f4f0e7' />",
-    "<meta name='description' content='Private memory and source-backed context for you and your AI tools.' />",
+    "<link rel='manifest' href='/manifest.json?v=9' />",
+    "<meta name='theme-color' content='#f8f9ff' />",
+    "<meta name='description' content='Write a note in Memoato or save it from your AI chat. Find the original when you need it.' />",
     "<meta property='og:site_name' content='memoato' />",
     "<meta property='og:title' content='memoato' />",
-    "<meta property='og:description' content='Private memory and source-backed context for you and your AI tools.' />",
+    "<meta property='og:description' content='Write a note in Memoato or save it from your AI chat. Find the original when you need it.' />",
     "<meta property='og:url' content='https://app.memoato.com' />",
     "<meta name='mobile-web-app-capable' content='yes' />",
     "<meta name='apple-mobile-web-app-capable' content='yes' />",
     "<meta name='apple-mobile-web-app-status-bar-style' content='default' />",
     "<meta name='apple-mobile-web-app-title' content='memoato' />",
-    "<script>(function(){try{var ls='';try{ls=(localStorage.getItem('memoato:theme')||'').trim();}catch(e){}var m=/(?:^|; )memoato_theme=([^;]*)/.exec(document.cookie||'');var c=m?decodeURIComponent(m[1]||''):'';var t=(ls==='dark'||ls==='light')?ls:((c==='dark'||c==='light')?c:'light');var dark=t==='dark';var el=document.documentElement;el.classList.toggle('dark',dark);el.style.colorScheme=dark?'dark':'light';var meta=document.querySelector(\"meta[name='theme-color']\");if(meta)meta.setAttribute('content',dark?'#19201b':'#f4f0e7');}catch(e){}})();</script>",
+    "<script>(function(){try{var ls='';try{ls=(localStorage.getItem('memoato:theme')||'').trim();}catch(e){}var m=/(?:^|; )memoato_theme=([^;]*)/.exec(document.cookie||'');var c=m?decodeURIComponent(m[1]||''):'';var t=(ls==='dark'||ls==='light')?ls:((c==='dark'||c==='light')?c:'light');var dark=t==='dark';var el=document.documentElement;el.classList.toggle('dark',dark);el.style.colorScheme=dark?'dark':'light';var meta=document.querySelector(\"meta[name='theme-color']\");if(meta)meta.setAttribute('content',dark?'#12162a':'#f8f9ff');}catch(e){}})();</script>",
   ],
   auth: {
     userEntity: User,
@@ -61,6 +61,21 @@ app memoato {
 }
 
 // #region Auth
+route ConnectRoute { path: "/connect", to: ConnectPage }
+page ConnectPage {
+  component: import { ConnectPage } from "@src/onboarding/ConnectPage"
+}
+
+query getMcpRequest {
+  fn: import { getMcpRequest } from "@src/memory/mcpConsent",
+  entities: [McpRequest, McpClient]
+}
+
+action decideMcpRequest {
+  fn: import { decideMcpRequest } from "@src/memory/mcpConsent",
+  entities: [McpRequest, ApiKey]
+}
+
 route LoginRoute { path: "/login", to: LoginPage }
 page LoginPage {
   component: import { LoginPage } from "@src/auth/email/LoginPage"

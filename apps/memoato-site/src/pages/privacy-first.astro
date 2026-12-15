@@ -24,7 +24,9 @@ import EditorialPageLayout from "../layouts/EditorialPageLayout.astro";
   <p>Review these options under <strong>Profile → Privacy</strong>. Switching to local-only deletes your account’s server data. Export anything you need to keep before switching.</p>
 
   <h2 id="access">Give a client only the access it needs</h2>
-  <p>API keys are scoped and revocable. Choose logging, recall, both, or Context packets for a configured pilot. A key does not require sharing your account password. You can set an expiry and revoke it from Profile; the full key is shown only when created.</p>
+  <p>When you connect using the setup prompt, review the client name, return address and permissions before you approve. A client with read access can search existing cloud notes. Write access lets it list categories, create categories and save notes. Only approve requests you started yourself.</p>
+  <p>Connections last up to 30 days. Revoke a connection under <strong>Profile → AI &amp; API</strong> to stop future access. This cannot remove information already shared with the client.</p>
+  <p>For manual setup, API keys are scoped and revocable. Choose logging, recall, both, or Context packets for a configured pilot. A key does not require sharing your account password. You can set an expiry and revoke it from Profile. The full key is shown only when created.</p>
   <p>For project context, the current pilot reads from GitHub and Linear without writing back to them. Claims need human acceptance; access grants and freshness are checked before a context packet is built. The pilot is one owner and one workspace, rather than open multi-user team access.</p>
 
   <p>Read the exact behavior and service providers in the <a href="/privacy">privacy policy</a>.</p>

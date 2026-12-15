@@ -5,6 +5,14 @@ Security CI audits all three. Application CI audits development dependencies as
 well as runtime dependencies; there are no advisory exclusions or reduced
 severity thresholds.
 
+## Reviewed updates (2026-12-15)
+
+The website uses Astro 7.4.14 with css-what 8.1.0. The Wasp tree includes
+Ajv for MCP input validation, Router 7.18.7, Nodemailer 10.1.7 and the patched
+transitive packages pinned in the lockfile. Zod 4.6.7 returns a default
+directly. The generated SDK patch keeps the email-verification bypass flag
+boolean and false by default. It fails the build if the expected code changes.
+
 ## Reviewed updates (2026-10-16)
 
 - Public site: patched releases within the existing Astro 7 range.

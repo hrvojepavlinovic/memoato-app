@@ -31,6 +31,7 @@ model User {
   Category               Category[]
   Event                  Event[]
   ApiKey                 ApiKey[]
+  mcpRequests            McpRequest[]
   MemoryFact             MemoryFact[]
   MemoryProcessingRun    MemoryProcessingRun[]
   MemoryCorrection       MemoryCorrection[]
@@ -497,6 +498,9 @@ model ApiKey {
   expiresAt   DateTime?
   revokedAt   DateTime?
   lastUsedAt  DateTime?
+  mcpClientId String?
+  accessExpiresAt DateTime?
+  refreshTokens McpRefreshToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -837,4 +841,42 @@ model ContextPacketClaim {
   @@id([contextPacketId, claimId])
   @@unique([contextPacketId, rank])
   @@index([claimId])
+}
+
+// Public OAuth clients. The registered callback is never taken from the consent UI.
+model McpClient {
+  id           String @id @default(uuid())
+  name         String
+  redirects    String[]
+  createdAt    DateTime @default(now())
+  requests     McpRequest[]
+
+  @@index([createdAt])
+}
+
+model McpRequest {
+  id           String @id @default(uuid())
+  clientId     String
+  client       McpClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  redirectUri  String
+  challenge    String
+  state        String
+  resource     String
+  scope        String
+  expiresAt    DateTime
+  userId       String?
+  user         User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash     String? @unique
+
+  @@index([expiresAt])
+  @@index([clientId])
+}
+
+model McpRefreshToken {
+  hash      String @id
+  apiKeyId  String
+  apiKey    ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  usedAt    DateTime?
+
+  @@index([apiKeyId])
 }

@@ -58,7 +58,7 @@ export function LoginPage() {
         <div className="mb-6">
           <h2>Welcome back</h2>
           <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-            Pick up where your memory left off.
+            Sign in to save or find a note.
           </p>
         </div>
 

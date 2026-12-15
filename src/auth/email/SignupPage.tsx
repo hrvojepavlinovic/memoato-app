@@ -95,7 +95,7 @@ export function SignupPage() {
             Create your account
           </h2>
           <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-            Keep personal memories and useful context close to their source.
+            Write your first note or connect your AI after signing in.
           </p>
         </div>
 

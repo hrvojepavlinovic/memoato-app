@@ -8,18 +8,20 @@
   "dependencies": {
     "@capacitor/core": "^8.0.0",
     "@capacitor/local-notifications": "^8.0.0",
+    "ajv": "^8.20.0",
     "http": "file:packages/http",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.57.0",
+    "react-router-dom": "^7.18.7",
     "tailwind-merge": "~2.6.0",
-    "wasp": "file:.wasp/out/sdk/wasp",
-    "react-router-dom": "^7.18.4"
+    "wasp": "file:.wasp/out/sdk/wasp"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "braces": "file:packages/braces",
     "eslint": "^9.27.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-react": "^7.37.5",
@@ -31,8 +33,7 @@
     "typescript": "5.8.2",
     "typescript-eslint": "^8.32.1",
     "vite": "^7.0.6",
-    "vitest": "^4.1.12",
-    "braces": "file:packages/braces"
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "@vitest/ui": "4.1.12",
@@ -42,17 +43,21 @@
     "esbuild": "0.25.12",
     "morgan": "1.12.1",
     "nodemon": "3.1.14",
-    "nodemailer": "10.1.2",
+    "nodemailer": "10.1.7",
     "picomatch": "4.0.5",
     "postcss": "8.5.30",
     "qs": "6.16.1",
     "rollup": "4.62.2",
     "vite": "$vite",
     "vitest": "$vitest",
-    "ws": "8.21.0",
+    "ws": "8.23.2",
     "braces": "$braces",
     "react-router-dom": "$react-router-dom",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.1.6",
+    "minimatch@>=7": "11.0.13",
+    "body-parser": "2.4.0",
+    "cross-spawn@7": "7.1.2",
+    "follow-redirects": "1.16.3"
   },
   "scripts": {
     "test": "vitest run"

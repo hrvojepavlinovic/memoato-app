@@ -53,6 +53,11 @@ export function Header() {
           </nav>
         ) : null}
         <div className="memoato-header-actions">
+          {user && (
+            <Link to="/connect" className="memoato-connect" aria-label="Connect AI" title="Connect AI" aria-current={path === "/connect" ? "page" : undefined}>
+              <AppIcon name="plug" /><span>Connect AI</span>
+            </Link>
+          )}
           <button
             type="button"
             className="memoato-icon-button"

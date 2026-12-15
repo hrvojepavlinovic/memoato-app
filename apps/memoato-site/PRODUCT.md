@@ -8,13 +8,10 @@ web
 
 ## Product Purpose
 
-Explain Memoato and help visitors choose between personal memory and useful
-context for AI-assisted project work, within one product.
-
-Hrvoje confirmed on 16 October 2026 that personal memory and AI/team context
-should have equal prominence on memoato.com. This supersedes the earlier
-personal-first marketing priority for this website. It does not expand the
-implemented capabilities of the application.
+Give people a memory they can take across AI chats. Lead with the setup
+prompt for Codex and other compatible MCP clients. Keep the web app available
+for anyone who wants to start writing immediately. Make dates and original
+words easy to check. Keep project Context available as a separate pilot.
 
 ## Users
 
@@ -38,20 +35,17 @@ implemented capabilities of the application.
 - Code presence is evidence of implementation, not proof of production setup or
   public availability. Verify entry paths and operational constraints before
   publishing claims or calls to action.
-- This revamp covers the public website. Changes to application behavior,
-  authorization, storage modes, integrations or pricing are outside this scope.
 - Preserve original blog articles and factual policy commitments. Explain real
   privacy trade-offs; do not invent testimonials, usage numbers or guarantees.
 
 ## Operating Context
 
-Follow the established workflow from the prior website revamps: Todoist tasks in
-order, one implementation at a time, verification and deployment before user QA,
-then wait for approval before closing the task and moving on.
+Publish the Astro site alongside the app so both surfaces offer the same
+public prompt. A copied prompt still requires client setup and consent.
 
 ## Evidence on Hand
 
-- Public pages and existing Newsreader/DM Sans, cream, sage and rust identity.
+- Public pages, the Vis illustration and the shared Bricolage and DM Sans faces.
 - `src/memory/mcp.ts`, `src/memory/mcpCapabilities.ts` and
   `docs/MEMOATO_2_PRODUCT_ARCHITECTURE.md` describe personal memory and MCP.
 - `src/context/ContextPage.tsx`, `src/context/packet.ts` and
@@ -62,7 +56,7 @@ then wait for approval before closing the task and moving on.
 
 ## Product Principles
 
-- Give both uses equal visibility and a concrete starting point.
+- Show a concrete memory before describing the protocol.
 - Show capture, evidence, review and recall through realistic examples.
 - Keep original sources distinct from interpretations and assumptions.
 - State current availability clearly, especially for the Context pilot.

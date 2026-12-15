@@ -1,22 +1,74 @@
-# Memoato app design
+---
+name: Memoato app
+colors:
+  primary: "#344bd8"
+  paper: "#f8f9ff"
+  ink: "#161c3b"
+  panel: "#ffffff"
+  muted: "#565e77"
+  selection: "#e7eaff"
+  line: "#d9deef"
+  night: "#12162a"
+  night-accent: "#abbaff"
+typography:
+  display:
+    fontFamily: "Bricolage, sans-serif"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.03em"
+  body:
+    fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+rounded:
+  action: "11px"
+spacing:
+  sm: "8px"
+  md: "16px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.action}"
+---
 
-The app extends the approved memoato.com identity. This is an operational
-interface: capture, inspect, correct and recall should take precedence over
-marketing copy. Use the existing logo; do not invent another brand.
+# Memoato app
 
-## Shared language
+## Overview
 
-DM Sans is the self-hosted working typeface. Newsreader belongs to the wordmark
-and the short auth introduction; body copy, controls and records remain sans.
-Light canvas #f4f0e7, ink #1d201b, forest #26372f and rust #b75e3b come from the
-public site. Dark mode uses green charcoal #19201b, panel #212b23, warm light ink
-#eee9df and a pale sage focus ring. No decorative grid or pure-black canvas.
+Keep the original Memoato mark. A travel journal gives the example a place
+and a date. Keep the writing surfaces quiet so real notes remain easy to scan.
 
-Controls use clear text, 44px minimum touch targets for shared navigation,
-visible focus and restrained hover states. Keep state and user/category colors
-meaningful. Ordinary page content is not hidden behind disclosures.
+## Colors
 
-## Shell and authentication — step 01
+Use deep ink for text, blue for actions and pale lavender for selections.
+In dark mode use the night canvas and lighter blue accent.
+
+## Typography
+
+Use self-hosted Bricolage for the name and short headings. DM Sans carries
+controls, explanations and the original words in each note.
+
+## Layout
+
+The desktop header includes Connect AI. Keep the five destinations in a
+bottom tab bar on mobile. Pair the composer with recent notes on larger screens.
+Use a single reading column for consent and put the form first on small screens.
+
+## Elevation & Depth
+
+An understated shadow separates the desktop login form and the onboarding
+print. Use single rules between recent notes and a blue focus outline on the editor.
+
+## Shapes
+
+Reserve rounded corners for foreground controls and interactive surfaces.
+Keep shared navigation targets at least 44px tall.
+
+## Components
+
+The primary button copies the same public prompt on both surfaces. A separate
+control reveals the text for manual selection. Copy success gives a specific
+next step. It never indicates the client has connected.
 
 Desktop navigation shows Today, Memory, Recall, Views and Context. Mobile uses a
 fixed bottom navigation with the same five destinations and icon + text labels,
@@ -31,13 +83,12 @@ The same layout serves login, signup, verification and reset flows. Labels use
 sentence case; provider branding remains unchanged. Personal memory and AI
 context appear together without implying unshipped team functionality.
 
-## Workflow
+### Access
 
-Step 02 refines Today/capture/onboarding; step 03 Memory/Recall; step 04 Context;
-step 05 Views/profile/privacy and final QA. Shared foundations must keep existing
-screens usable while each surface is updated. No private test data is committed.
+Show a consent request only after login. Retain the client name, requested
+permissions, return address, expiry and decline button on a narrow screen.
 
-## Today and first visit — step 02
+### Today and first visit
 
 Today opens directly into a labeled writing area, with recent originals beside
 it on desktop and below it on mobile. Only the editable input has a containing
@@ -50,13 +101,12 @@ that happens during a write. A failed refresh must not ask for another save.
 Cloud capture stays available even when category views fail. Structured and
 local/encrypted capture retain their existing private flows.
 
-The first visit offers personal notes and AI Context as equal, visible action
-rows. Optional views are unselected native checkboxes below those paths, with no
-mandatory tracker setup or disclosure. Completion has an in-memory fallback when
-browser storage is unavailable. Keep source/claim capabilities truthful and
-separate local/encrypted notes from Context's cloud sources.
+On first visit, offer the setup prompt followed by direct capture and the
+separate Context pilot. Optional views are unselected checkboxes under a
+disclosure. Completion has an in-memory fallback when browser storage is
+unavailable. Keep local and encrypted entries separate from cloud memory.
 
-## Memory and Recall — step 03
+### Memory and Recall
 
 Memory uses open original-note rows with dates and source names. Extracted facts
 sit beneath their original, with their status, provenance and visible Keep/Edit/
@@ -79,7 +129,7 @@ answer and its pending request. No confidence is implied by decorative metrics.
 Local/encrypted modes expose existing private views instead of enabling cloud
 review/search inputs. Keep all existing backend/auth contracts unchanged.
 
-## Context — step 04
+### Context
 
 Context uses wrapping workspace choices and three visible tool destinations:
 Sources, Review and Build context. Keep source lists, claims and evidence in open
@@ -101,7 +151,7 @@ a successful save visible even if a subsequent overview refresh fails.
 No backend, membership, source-grant, credential or retrieval-policy changes are
 part of this visual revamp. Use synthetic data for connected-source QA.
 
-## Views and settings — step 05
+### Views and settings
 
 Views are open rows with their actual aggregate period or latest trend value.
 Keep graphs, goals, history and private capture available. View editors expose
@@ -122,3 +172,10 @@ for previous/next day controls on small screens. Reminders use a labeled native
 checkbox, request notification permission only on explicit enable/test actions,
 and remain unavailable in a browser. Use synthetic fixtures for notification,
 API key, sharing and account-deletion QA.
+
+
+## Do's and Don'ts
+
+- Do let one visible sibling own each shared divider.
+- Do keep a direct route to writing without AI.
+- Don't present derived facts as original notes.

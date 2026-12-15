@@ -1,6 +1,7 @@
 import type { ServerSetupFn } from "wasp/server";
 import { prisma } from "wasp/server";
 import { addMemoryIngestRoutes } from "../memory/routes";
+import { addMcpOAuth } from "../memory/mcpOAuth";
 import { addMcpRoutes } from "../memory/mcp";
 import {
   backfillLegacyMemoryFacts,
@@ -28,6 +29,7 @@ function securityMiddleware(req: any, res: any, next: () => void): void {
     isAuth ||
     path.startsWith("/api/") ||
     path.startsWith("/mcp") ||
+    path.startsWith("/oauth/") ||
     path.startsWith("/operations/") ||
     path.startsWith("/public/stats/");
   if (!isApi) return next();
@@ -483,6 +485,7 @@ export const setupPublicStatsRoutes: ServerSetupFn = async ({ app }) => {
   (app as any).use(securityMiddleware);
   addPublicStatsRoutes(app as any);
   addMemoryIngestRoutes(app as any);
+  addMcpOAuth(app as any);
   addMcpRoutes(app as any);
   addContextRoutes(app as any);
   void recoverPendingMemoryEntries(prisma).catch((error) => {

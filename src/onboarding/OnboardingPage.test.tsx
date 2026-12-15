@@ -69,6 +69,7 @@ describe("first visit", () => {
   });
   it("starts with no optional views and lets the last selected view be deselected", () => {
     mount();
+    fireEvent.click(screen.getByText("Set up optional views"));
     const checkbox = screen.getByRole("checkbox") as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
     fireEvent.click(checkbox);
@@ -86,6 +87,7 @@ describe("first visit", () => {
   it("keeps failed setup on screen and still allows starting with a note", async () => {
     mocks.create.mockRejectedValue(new Error("Network"));
     mount();
+    fireEvent.click(screen.getByText("Set up optional views"));
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(
       screen.getByRole("button", { name: "Add 1 view and continue" }),

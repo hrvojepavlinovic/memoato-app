@@ -18,19 +18,20 @@ const {
   description,
   canonicalPath,
   ogType = "website",
-  ogImagePath = "/social/memoato-v2.png",
-  ogImageAlt = "memoato — Memory for life. Context for AI.",
+  ogImagePath = "/social/memoato-vis.png",
+  ogImageAlt = "Memoato | A café by the harbor in Vis, from a saved note",
   bodyClass,
 } = Astro.props;
+const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.memoato.com";
 const navigation = [
-  { href: "/#personal-memory", label: "Personal" },
-  { href: "/#ai-context", label: "AI context" },
-  { href: "/about", label: "About" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#setup", label: "MCP setup" },
+  { href: "/privacy-first", label: "Privacy" },
   { href: "/help", label: "Help" },
-  { href: "/blog", label: "Blog" },
 ];
 const mobileNavigation = [...navigation,
-  { href: "/privacy", label: "Privacy" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
   { href: "https://guide.hills-lab.hr", label: "Research" },
 ];
 const resolvedBodyClass = bodyClass ?? "editorial-page";
@@ -72,7 +73,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="preload" href="/fonts/dm-sans-latin-v1.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href="/fonts/newsreader-latin-v1.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title}</title>
     {description ? <meta name="description" content={description} /> : null}
     {canonical ? <link rel="canonical" href={canonical} /> : null}
@@ -82,7 +83,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <meta name="theme-color" content={resolvedBodyClass.includes("landing-v2") || resolvedBodyClass.includes("editorial-page") ? "#f4f0e7" : "#ffffff"} />
+    <meta name="theme-color" content="#f8f9ff" />
     <meta property="og:site_name" content="memoato" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -107,7 +108,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
     <slot name="head" />
 
     <!-- Keep as a literal <script> tag (avoid Astro hoisting to ESM import, which loses data-* attrs). -->
-    <Fragment
+    {!import.meta.env.PUBLIC_APP_URL && <Fragment
       set:html={`<script src="https://cdn.databuddy.cc/databuddy.js"
         data-client-id="${databuddyClientId}"
         data-track-attributes="true"
@@ -115,7 +116,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
         data-track-interactions="true"
         crossorigin="anonymous"
         async></script>`}
-    />
+    />}
   </head>
   <body class={resolvedBodyClass}>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -141,7 +142,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
           >
             <GitHubIcon />
           </a>
-          <a class="btn primary" href="https://app.memoato.com" rel="noreferrer" referrerpolicy="no-referrer">
+          <a class="btn primary" href={appUrl} rel="noreferrer" referrerpolicy="no-referrer">
             Open app
           </a>
           <details class="mobile-navigation">
@@ -171,10 +172,10 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
             <span>memoato</span>
           </a>
           <div style="margin-top: 0.75rem">
-            Personal memory and source-backed context for AI-assisted work.
+            Save a note in one chat. Find it in the next.
           </div>
           <div class="footer-actions">
-            <a class="btn primary sm" href="https://app.memoato.com" rel="noreferrer" referrerpolicy="no-referrer">
+            <a class="btn primary sm" href={appUrl} rel="noreferrer" referrerpolicy="no-referrer">
               Open app
             </a>
             <a
