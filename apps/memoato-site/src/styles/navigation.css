@@ -3,12 +3,14 @@
   flex-wrap: wrap;
 }
 .topbar .brand {
+  justify-self: start;
+  text-decoration: none !important;
   flex-shrink: 0;
 }
 .topbar .header-actions {
   flex-shrink: 0;
   gap: 0.5rem;
-  margin-left: auto;
+  justify-self: end;
 }
 .editorial-page .topbar .header-actions > .btn.primary {
   min-height: 44px;
@@ -22,7 +24,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(29, 32, 27, 0.25);
+  border: 0;
   border-radius: 50%;
   color: #161c3b;
   cursor: pointer;
@@ -32,8 +34,8 @@
   display: none;
 }
 .mobile-navigation summary svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -90,7 +92,14 @@
 #main-content {
   scroll-margin-top: 6rem;
 }
+.topbar .primary svg { width: 17px; height: 17px; }
+.topbar .header-actions .primary { display: inline-flex; align-items: center; gap: .5rem; }
+.topbar .navlinks .btn { border-radius: 22px; min-height: 44px; }
+.topbar .navlinks .btn[aria-current], .mobile-navigation summary:hover { background: #e9eaff; color: #344bd8; }
 @media (min-width: 840px) {
+  .topbar .topbar-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .topbar .header-actions > .icon-btn { width: 44px; height: 44px; }
+
   .mobile-navigation {
     display: none;
   }
@@ -102,8 +111,11 @@
 .mobile-navigation nav a + a { border-top: 1px solid #dfe2ef; }
 .editorial-page .navlinks .btn:hover { color: #344bd8; }
 .editorial-page .header-actions > .btn.primary:hover { background: #344bd8; }
-@media (max-width: 430px) {
+@media (max-width: 500px) {
+  .topbar .primary svg { display: none; }
+  .editorial-page .topbar .header-actions { gap: .1rem; }
+  .editorial-page .logo { width: 32px; height: 32px; }
   .editorial-page .topbar-inner { gap: .25rem; padding: .65rem 1rem; }
-  .editorial-page .brand { gap: .4rem; font-size: 1.26rem; }
+  .editorial-page .brand { gap: .4rem; font-size: 1.4rem; }
   .editorial-page .header-actions > .btn.primary { padding-inline: .75rem; }
 }

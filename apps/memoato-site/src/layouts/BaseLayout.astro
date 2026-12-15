@@ -25,7 +25,7 @@ const {
 const appUrl = import.meta.env.PUBLIC_APP_URL || "https://app.memoato.com";
 const navigation = [
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#setup", label: "MCP setup" },
+  { href: "/#setup", label: "Connect AI" },
   { href: "/privacy-first", label: "Privacy" },
   { href: "/help", label: "Help" },
 ];
@@ -78,10 +78,11 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
     {description ? <meta name="description" content={description} /> : null}
     {canonical ? <link rel="canonical" href={canonical} /> : null}
 
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=11" />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=11" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=11" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=11" />
 
     <meta name="theme-color" content="#f8f9ff" />
     <meta property="og:site_name" content="memoato" />
@@ -124,14 +125,14 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
       <div class="topbar-inner">
         <a class="brand" href="/">
           <span class="logo">
-            <img src="/logo.png" alt="" width="18" height="18" />
+            <img src="/mark.svg" alt="" width="38" height="38" />
           </span>
           <span>memoato</span>
         </a>
+        <nav class="navlinks" aria-label="Main navigation">
+          {navigation.map(({href, label}) => <a class="btn sm" href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
+        </nav>
         <div class="header-actions">
-          <nav class="navlinks" aria-label="Main navigation">
-            {navigation.map(({href, label}) => <a class="btn sm" href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>)}
-          </nav>
           <a
             class="icon-btn"
             href="https://github.com/hrvojepavlinovic/memoato-app"
@@ -144,6 +145,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
           </a>
           <a class="btn primary" href={appUrl} rel="noreferrer" referrerpolicy="no-referrer">
             Open app
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 15 5M5 5h10v10"/></svg>
           </a>
           <details class="mobile-navigation">
             <summary aria-label="Navigation menu">
@@ -167,7 +169,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
         <div class="footer-brand">
           <a class="brand" href="/">
             <span class="logo">
-              <img src="/logo.png" alt="" width="18" height="18" />
+              <img src="/mark.svg" alt="" width="38" height="38" />
             </span>
             <span>memoato</span>
           </a>
@@ -177,6 +179,7 @@ const baseJsonLdString = JSON.stringify(baseJsonLd);
           <div class="footer-actions">
             <a class="btn primary sm" href={appUrl} rel="noreferrer" referrerpolicy="no-referrer">
               Open app
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 15.5 15 5M5 5h10v10"/></svg>
             </a>
             <a
               class="icon-btn"

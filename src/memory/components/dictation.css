@@ -1,0 +1,93 @@
+.memoato-capture-actions {
+  flex-wrap: wrap;
+}
+.memoato-capture-actions .dictate-open {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--memoato-accent);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.dictate-open:hover {
+  background: var(--memoato-selected);
+}
+.dictate-open:disabled {
+  opacity: 0.55;
+}
+.memoato-capture-actions > button[type="submit"] {
+  margin-left: auto;
+}
+.memoato-capture .voice-panel {
+  background: var(--memoato-panel);
+  color: var(--memoato-ink);
+  padding: clamp(1.1rem, 5vw, 2rem);
+  margin: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: 90svh;
+  border-radius: 20px;
+  border: 0;
+}
+.voice-panel::backdrop {
+  background: rgb(9 15 48 / 52%);
+}
+.voice-panel h2 {
+  font:
+    700 1.65rem/1.1 "Bricolage",
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.voice-panel p {
+  margin-block: 0.85rem;
+  font-size: 0.92rem;
+  color: var(--memoato-muted);
+  line-height: 1.55;
+}
+.voice-panel [role="alert"] {
+  color: var(--memoato-ink);
+  font-weight: 600;
+}
+.memoato-capture .voice-panel :is(select, textarea) {
+  width: 100%;
+  background: var(--memoato-bg);
+  border-radius: 10px;
+  border: 1px solid var(--memoato-line);
+  padding: 0.75rem;
+  min-height: 46px;
+  color: var(--memoato-ink);
+  font-size: 1rem;
+}
+.memoato-capture .voice-panel textarea {
+  margin-top: 0.85rem;
+  min-height: 115px;
+}
+.memoato-capture .voice-panel :is(select, textarea):focus-visible {
+  outline: 2px solid var(--memoato-accent);
+  outline-offset: 2px;
+}
+.voice-choices {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.memoato-capture .voice-choices button {
+  min-width: 0;
+  min-height: 44px;
+  gap: 0.45rem;
+}
+@media (max-width: 510px) {
+  .memoato-capture-actions {
+    padding-inline: 0.6rem;
+    gap: 0.5rem;
+  }
+  .memoato-capture-actions .memoato-capture-count {
+    order: 3;
+    flex: 0 0 100%;
+    padding-left: 0.5rem;
+  }
+}

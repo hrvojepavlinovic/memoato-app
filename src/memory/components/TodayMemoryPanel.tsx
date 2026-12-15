@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getMemoryOverview, useQuery } from "wasp/client/operations";
 import { Button } from "../../shared/components/Button";
 import { usePrivacy } from "../../privacy/PrivacyProvider";
+import { Dictation } from "./Dictation";
 import { useRawCapture } from "./useRawCapture";
 
 type RecentEntry = {
@@ -101,6 +102,11 @@ export function TodayMemoryPanel({
             rows={5}
           />
           <div className="memoato-capture-actions">
+            <Dictation
+              draft={capture.text}
+              update={capture.updateText}
+              disabled={capture.saving}
+            />
             <span className="memoato-capture-count">
               {capture.text.length > 3600
                 ? `${capture.text.length.toLocaleString()} / 4,000`

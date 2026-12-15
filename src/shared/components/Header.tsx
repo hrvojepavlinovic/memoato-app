@@ -25,9 +25,9 @@ export function Header() {
       <div className="memoato-header-inner">
         <Link to="/" className="memoato-brand" aria-label="Memoato home">
           <img
-            src="/logo.png"
-            width="32"
-            height="32"
+            src="/mark.svg"
+            width="38"
+            height="38"
             alt=""
             onError={(event) => {
               event.currentTarget.onerror = null;

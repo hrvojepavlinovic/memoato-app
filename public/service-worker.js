@@ -1,18 +1,18 @@
 // NOTE: Keep this version in sync with deployments.
 // We intentionally bump it when the app bundle changes to avoid serving stale HTML/JS.
-const CACHE_NAME = "memoato-cache-v10";
+const CACHE_NAME = "memoato-cache-v11";
 const PRECACHE_URLS = [
-  "/android-chrome-192x192.png?v=7",
-  "/android-chrome-512x512.png?v=7",
-  "/android-chrome-maskable-192x192.png?v=7",
-  "/android-chrome-maskable-512x512.png?v=7",
-  "/apple-touch-icon.png",
-  "/favicon.ico",
-  "/favicon-32x32.png",
-  "/favicon-16x16.png",
-  "/logo.png",
+  "/android-chrome-192x192.png?v=11",
+  "/android-chrome-512x512.png?v=11",
+  "/android-chrome-maskable-192x192.png?v=11",
+  "/android-chrome-maskable-512x512.png?v=11",
+  "/apple-touch-icon.png?v=11",
+  "/favicon.ico?v=11",
+  "/favicon-32x32.png?v=11",
+  "/favicon-16x16.png?v=11",
+  "/mark.svg",
   "/manifest.webmanifest",
-  "/manifest.json",
+  "/manifest.json?v=11",
 ];
 
 self.addEventListener("install", (event) => {
@@ -45,7 +45,7 @@ self.addEventListener("fetch", (event) => {
 
   // Only cache the fixed, public application assets listed above. In particular,
   // do not cache API/operation responses or arbitrary query-string URLs.
-  if (url.search || !PRECACHE_URLS.includes(url.pathname)) return;
+  if (!PRECACHE_URLS.includes(url.pathname + url.search)) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

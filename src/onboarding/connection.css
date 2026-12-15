@@ -36,8 +36,8 @@
   min-height: 44px;
   min-width: 44px;
   color: var(--memoato-accent);
-  background: var(--memoato-selected);
-  border-radius: 10px;
+  border: 1px solid var(--memoato-line);
+  border-radius: 24px;
 }
 .memoato-header .memoato-connect:is(:hover, [aria-current]) {
   color: var(--memoato-bg);
@@ -337,8 +337,8 @@
     font-size: 1.36rem;
   }
   .memoato-brand img {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
   }
   .memoato-header-actions {
     gap: 0;

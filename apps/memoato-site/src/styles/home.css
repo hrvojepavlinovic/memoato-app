@@ -220,8 +220,10 @@
   width: 2rem;
   height: 2rem;
   flex-shrink: 0;
-  background: #08090d;
-  border-radius: 50%;
+}
+.memo-stamp img {
+  width: 100%;
+  height: auto;
 }
 .original summary {
   width: fit-content;

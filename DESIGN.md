@@ -35,7 +35,7 @@ components:
 
 ## Overview
 
-Keep the original Memoato mark. A travel journal gives the example a place
+Keep the blue speech bubble, white handwritten m and yellow glint together. A travel journal gives the example a place
 and a date. Keep the writing surfaces quiet so real notes remain easy to scan.
 
 ## Colors
