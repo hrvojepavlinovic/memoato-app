@@ -1,4 +1,4 @@
-import { contextTerms, factContext } from "./factContext";
+import { contextTerms, factContext, isRealized } from "./factContext";
 
 type PrismaLike = any;
 
@@ -256,6 +256,7 @@ function eventToResult(event: any) {
 
 function factsMatchingMetric(event: any, terms: string[]): any[] {
   return trustedFactsForEvent(event).filter((fact) => {
+    if (!isRealized(fact)) return false;
     const haystack = normalize(
       [
         fact.kind,
@@ -265,6 +266,7 @@ function factsMatchingMetric(event: any, terms: string[]): any[] {
         fact.canonical,
         fact.unit,
         fact.note,
+        ...contextTerms(fact),
         ...(Array.isArray(fact.categoryCandidates)
           ? fact.categoryCandidates
           : []),

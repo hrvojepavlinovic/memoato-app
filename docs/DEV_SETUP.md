@@ -70,12 +70,20 @@ Start a new chat if your client loads tools at startup. Save a sample with
 `memoato_create_entry` and check its date and source with `memoato_search_entries`.
 
 Before saving, fetch `memoato_logging_guide` and `memoato_list_categories`.
-Keep the original text. Send a context label for the item, recipient, occasion,
-explicit year and reason (`note`) and a separate purchase label for the actual
-price and currency. Tags alone do not provide structured facts. For a complete
-set of confident labels, `labelsComplete: true` skips server model extraction.
-Omit the flag for partial labels. The server may then use its configured
-OpenRouter key for extraction. Search indexing runs separately in either case.
+Preserve the original text. Describe each distinct event with a label,
+a reusable domain.topic key, and a context object. Roles and predicates are
+free text, so a new topic requires no server rule or category. Include the
+state and a short verbatim evidence span. Entities, relations, time, place,
+reasons, outcomes, alternatives and recall keywords are optional. Keep
+non-realized quantities in the evidence and specify their quantityRole.
+Only actual observations contribute to numeric totals.
+
+With complete, confident labels, `labelsComplete: true` skips server model
+extraction. For partial labels or prose the server can call its configured
+OpenRouter model, even on a short message. Search indexing runs separately.
+Context is stored on the fact. Older flat labels remain readable. Changing
+the parser does not reprocess historical entries. If the model is unavailable,
+unsupported prose is kept as a note and can be reprocessed later.
 
 The remote server uses stateless Streamable HTTP, JSON responses and OAuth
 authorization code with S256 PKCE. Use HTTPS in production. Set WASP_SERVER_URL

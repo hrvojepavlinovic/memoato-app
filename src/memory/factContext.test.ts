@@ -4,7 +4,7 @@ import { extractEntryFacts, parseCreateRawEntryRequest } from "./ingest";
 import { buildEmbeddingSearchText } from "./embeddingQueue";
 import { handleRpcRequest } from "./mcp";
 import { searchMemoryEntries } from "./query";
-import { explicitGift } from "./factContext";
+import { normalizeMemoryFactLabel } from "./labeling";
 
 vi.mock("wasp/server", () => ({ prisma: {}, HttpError: Error }));
 
@@ -14,10 +14,18 @@ const gift = {
   kind: "context",
   label: "Poklon",
   conceptKey: "family.gift",
-  recipient: "Maja",
-  item: "radio R8",
-  occasion: "Božić",
-  year: 2025,
+  context: {
+    state: "actual",
+    evidence: "narucia san Maji radio R8 na shop.test za Božić 2025",
+    when: "Božić 2025",
+    reason: "sluša glazbu",
+    entities: [
+      { name: "Maja", role: "primateljica", mention: "Maji" },
+      { name: "radio R8", role: "predmet" },
+    ],
+    relations: [{ subject: "ja", predicate: "naručio za", object: "Maja" }],
+    keywords: ["Maju", "božićni", "gift", "Christmas"],
+  },
   note: "Sluša glazbu",
   confidence: 0.98,
 };
@@ -26,6 +34,7 @@ const purchase = {
   label: "Radio",
   conceptKey: "finance.purchase",
   canonical: "Purchase",
+  context: { state: "actual", evidence: "Platija san 42 eura s dostavom" },
   amount: 42,
   unit: "EUR",
   confidence: 0.98,
@@ -91,126 +100,223 @@ describe("context across logging and recall", () => {
     expect(buildEmbeddingSearchText(entry)).toContain("Maja");
   });
 
-  it("recovers the occasion and recipient even if the model only returned the price", async () => {
-    const fetch = mockModel([
-      { ...purchase, unit: "EUR/item price, conceptKey: finance.purchase" },
+  it("keeps context and roles for an unseen topic even if its label contains a known alias", async () => {
+    const raw =
+      "Sara je posudila kostim za nogomet Ivanu do petka jer nastupaju.";
+    const context = {
+      state: "actual",
+      evidence: raw,
+      when: "do petka",
+      reason: "nastupaju",
+      entities: [{ name: "Ivan", mention: "Ivanu", role: "posuđuje od Sare" }],
+      relations: [{ subject: "Sara", predicate: "posudila", object: "kostim" }],
+      keywords: ["rekvizit"],
+    };
+    mockModel([
       {
         kind: "context",
-        label: "Daily routine",
-        note: "explains the purchase",
-        unit: "a long description, domain: work",
-        confidence: 0.9,
+        label: "Kostim za nogomet",
+        conceptKey: "social.costume_loan",
+        confidence: 0.97,
+        context,
+      },
+    ]);
+    const result = await extractEntryFacts({ text: raw }, []);
+    expect(result.facts).toMatchObject([
+      { conceptKey: "social.costume_loan", domain: "social", context },
+    ]);
+    const fact = result.facts[0];
+    const entry = {
+      id: "new",
+      kind: "NOTE",
+      rawText: raw,
+      rawMemoryFacts: [{ ...fact, status: "accepted", data: { fact } }],
+    };
+    const prisma = { event: { findMany: async () => [entry] } };
+    const match = await searchMemoryEntries({
+      prisma,
+      userId: "test",
+      body: { query: "Ivan rekvizit posudila" },
+    });
+    expect(match.entries).toMatchObject([{ facts: [{ context }] }]);
+    expect(buildEmbeddingSearchText(entry)).toContain("rekvizit");
+  });
+
+  it.each([
+    "planned",
+    "hypothetical",
+    "negated",
+    "postponed",
+    "cancelled",
+    "uncertain",
+  ])("never counts a %s statement as an actual metric", async (state) => {
+    const raw = "Nogomet u petak?";
+    const fetch = mockModel([
+      {
+        kind: "movement",
+        label: "Nogomet",
+        conceptKey: "movement.football",
+        confidence: 0.97,
+        amount: 1,
+        durationMinutes: 90,
+        context: { state, evidence: raw },
+      },
+    ]);
+    const result = await extractEntryFacts({ text: raw }, []);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(result.facts).toMatchObject([
+      { kind: "context", context: { state } },
+    ]);
+    expect(result.facts[0].amount).toBeUndefined();
+    expect(result.facts[0].durationMinutes).toBeUndefined();
+  });
+
+  it.each(["limit", "target", "estimate", "offer"])(
+    "keeps a %s in evidence without counting it as a payment",
+    async (quantityRole) => {
+      const raw = "Najviše 80 eura.";
+      mockModel([
+        {
+          ...purchase,
+          amount: 80,
+          context: { state: "actual", quantityRole, evidence: raw },
+        },
+      ]);
+      const result = await extractEntryFacts({ text: raw }, []);
+      expect(result.facts[0]).toMatchObject({
+        kind: "context",
+        context: { quantityRole, evidence: raw },
+      });
+      expect(result.facts[0].amount).toBeUndefined();
+    },
+  );
+
+  it("retains two distinct events with the same topic and amount and suppresses duplicates", async () => {
+    const first = {
+      ...purchase,
+      context: { state: "actual", evidence: "Ujutro 42 eura", when: "Ujutro" },
+    };
+    const second = {
+      ...purchase,
+      context: {
+        state: "actual",
+        evidence: "Navečer 42 eura",
+        when: "Navečer",
+      },
+    };
+    mockModel([first, second, second]);
+    const result = await extractEntryFacts(
+      { text: "Ujutro 42 eura. Navečer 42 eura." },
+      [],
+    );
+    expect(result.facts).toMatchObject([first, second]);
+  });
+
+  it("keeps ungrounded claims out of accepted facts and drops unsupported times and places", async () => {
+    mockModel([
+      {
+        ...gift,
+        context: {
+          state: "actual",
+          evidence: "nije u zapisu",
+          where: "online",
+          when: "2029",
+        },
       },
     ]);
     const result = await extractEntryFacts({ text }, []);
-    expect(fetch).toHaveBeenCalledOnce();
-    expect(result.facts.filter((f) => f.amount != null)).toMatchObject([
-      purchase,
-    ]);
-    expect(result.facts.find((f) => f.label === "Daily routine")).toMatchObject(
-      { conceptKey: "personal.daily-routine", unit: undefined },
-    );
+    expect(result.facts[0].confidence).toBeLessThan(0.85);
+    expect(result.facts[0].context?.when).toBeUndefined();
+    expect(result.facts[0].context?.where).toBeUndefined();
+  });
+
+  it("does not map scalar amounts to health by default or retain prose in units", () => {
+    const fact = normalizeMemoryFactLabel({
+      label: "Trošak materijala",
+      unit: "EUR",
+      amount: 19,
+      kind: "metric",
+      confidence: 0.98,
+    });
+    expect(fact.domain).toBe("finance");
     expect(
-      result.facts.find((f) => f.conceptKey === "family.gift"),
-    ).toMatchObject({
-      recipient: "Maji",
+      parseCreateRawEntryRequest({
+        text,
+        labels: [
+          { ...purchase, unit: "EUR/item price, conceptKey: finance.purchase" },
+        ],
+      }).labels?.[0].unit,
+    ).toBe("EUR");
+  });
+
+  it("accepts older flat labels without making a model request", async () => {
+    const fetch = mockModel([]);
+    const legacy = {
+      ...gift,
+      context: undefined,
+      recipient: "Maja",
       occasion: "Božić",
       year: 2025,
       item: "radio R8",
-    });
-  });
-
-  it("keeps a detailed purchase instead of the catalog placeholder and retains distinct recipients", async () => {
-    mockModel([gift, { ...gift, recipient: "Iva" }, purchase]);
-    const result = await extractEntryFacts(
-      { text: "Kupila sam dva radija za Maju i Ivu." },
+    };
+    const r = await extractEntryFacts(
+      parseCreateRawEntryRequest({ ...body, labels: [legacy] }),
       [],
     );
-    expect(
-      result.facts.filter((f) => f.conceptKey === "finance.purchase"),
-    ).toMatchObject([purchase]);
-    expect(
-      result.facts
-        .filter((f) => f.conceptKey === "family.gift")
-        .map((f) => f.recipient),
-    ).toEqual(["Maja", "Iva"]);
+    expect(r.facts).toMatchObject([legacy]);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("counts a purchase only once across partial client and model labels", async () => {
-    mockModel([
-      { ...gift, kind: "metric", amount: 42, unit: "EUR" },
-      { ...purchase, item: "radio" },
-    ]);
-    const result = await extractEntryFacts(
-      parseCreateRawEntryRequest({
-        text,
-        labels: [{ ...purchase, canonical: undefined }],
-      }),
-      [],
-    );
-    expect(result.facts.filter((f) => f.amount != null)).toHaveLength(1);
-    expect(result.facts.find((f) => f.conceptKey === "family.gift")?.kind).toBe(
-      "context",
-    );
-  });
-
-  it("does not turn a negated purchase into an accepted transaction", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "");
-    const result = await extractEntryFacts(
-      { text: "Nisam kupila Emi knjigu za rođendan." },
-      [],
-    );
-    expect(result.facts.map((f) => f.conceptKey)).toEqual(["personal.note"]);
-  });
-
-  it("falls back for incomplete or uncertain labels", async () => {
+  it("uses the model for missing or incomplete labels, without duplicating quantities", async () => {
     const fetch = mockModel([gift, purchase]);
     for (const input of [
       { ...body, labels: [] },
       { ...body, labelsComplete: false },
-      { ...body, labels: [{ ...gift, confidence: 0.3 }] },
+      { ...body, labels: [{ ...purchase, confidence: 0.3 }] },
     ]) {
-      await extractEntryFacts(parseCreateRawEntryRequest(input), []);
+      const r = await extractEntryFacts(parseCreateRawEntryRequest(input), []);
+      expect(r.facts.filter((f) => f.amount != null)).toHaveLength(1);
     }
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
-  it("can recover a clearly stated gift and single payment locally", async () => {
-    vi.stubEnv("OPENROUTER_API_KEY", "");
-    const result = await extractEntryFacts({ text }, []);
-    expect(result.facts.map((f) => f.conceptKey).sort()).toEqual([
-      "family.gift",
-      "finance.purchase",
-    ]);
-    expect(result.facts.find((f) => f.amount != null)).toMatchObject({
-      amount: 42,
-      unit: "EUR",
-    });
-    const budget = await extractEntryFacts(
-      { text: text.replace("Platija san", "Budžet je") },
-      [],
-    );
-    expect(budget.facts.some((f) => f.amount != null)).toBe(false);
+  it("preserves compact measurements locally but checks a short contextual sentence", async () => {
+    const fetch = mockModel([]);
+    const r = await extractEntryFacts({ text: "89.5 kg" }, []);
+    expect(r.facts[0].amount).toBe(89.5);
+    expect(fetch).not.toHaveBeenCalled();
+    await extractEntryFacts({ text: "Neću napraviti 10 sklekova." }, []);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("avoids guessing an occasion year from a purchase date", async () => {
+  it("keeps an ambiguous sentence as a note during an outage", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "");
-    const result = await extractEntryFacts(
-      { text: "12.3.2023. Kupila sam Emi knjigu za rođendan." },
-      [],
-    );
-    expect(
-      result.facts.find((f) => f.conceptKey === "family.gift"),
-    ).toMatchObject({ recipient: "Emi", year: undefined });
+    const r = await extractEntryFacts({ text: "Ne igram nogomet." }, []);
+    expect(r.facts).toMatchObject([{ conceptKey: "personal.note" }]);
+    expect(r.unknowns).toEqual(["Ne igram nogomet."]);
   });
-  it.each([
-    "Možda bi kupio knjigu za Božić.",
-    "Nisam kupila Emi knjigu za rođendan.",
-    "Budžet za poklon je 50 eura.",
-    "Kupila sam kavu za Božić.",
-    "Naručila sam Maji šal ili kapu za Božić.",
-  ])("does not infer a gift from %s", (input) => {
-    expect(explicitGift(input)).toBeUndefined();
+
+  it("rejects malformed context at the MCP boundary", async () => {
+    const auth = {
+      userId: "test",
+      apiKeyId: "test",
+      scopes: ["raw_entry:write"],
+    };
+    const rpc = await handleRpcRequest(auth, {
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: {
+        name: "memoato_create_entry",
+        arguments: {
+          text,
+          labels: [
+            { ...gift, context: { state: "fictional", evidence: text } },
+          ],
+        },
+      },
+    });
+    expect(rpc).toMatchObject({ error: { code: -32602 } });
   });
 
   it("accepts the new MCP request and persists the actual calendar date and client intent", async () => {
