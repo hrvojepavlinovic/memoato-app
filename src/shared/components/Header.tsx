@@ -70,6 +70,7 @@ export function Header() {
             <Link
               to="/profile"
               className="memoato-icon-button memoato-profile-link"
+              title="Profile and log out"
               aria-current={path === "/profile" ? "page" : undefined}
               aria-label={
                 needsEmailVerification
