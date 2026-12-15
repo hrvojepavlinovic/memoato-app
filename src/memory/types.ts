@@ -5,7 +5,41 @@ export type MemoryFactKind =
   | "context"
   | "note";
 
+export const eventStates = [
+  "actual",
+  "planned",
+  "hypothetical",
+  "negated",
+  "cancelled",
+  "postponed",
+  "uncertain",
+] as const;
+
+export const quantityRoles = [
+  "observed",
+  "limit",
+  "target",
+  "estimate",
+  "offer",
+  "none",
+] as const;
+
+export type EventContext = {
+  quantityRole?: (typeof quantityRoles)[number];
+  state: (typeof eventStates)[number];
+  evidence: string;
+  entities?: { name: string; role: string; mention?: string }[];
+  relations?: { subject: string; predicate: string; object: string }[];
+  when?: string;
+  where?: string;
+  reason?: string;
+  outcome?: string;
+  alternatives?: string[];
+  keywords?: string[];
+};
+
 export type MemoryFact = {
+  context?: EventContext;
   kind: MemoryFactKind;
   label: string;
   domain?:

@@ -1,7 +1,7 @@
 import {
   cleanUnit,
   contextGuide,
-  contextProperties,
+  contextSchema,
   factContext,
 } from "./factContext";
 import type { CategoryLite, MemoryExtraction } from "./types";
@@ -9,7 +9,7 @@ import type { CategoryLite, MemoryExtraction } from "./types";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
 const FALLBACK_MODEL = "openai/gpt-4.1-mini";
-const PARSER_VERSION = "openrouter-memory-extract-v2";
+const PARSER_VERSION = "openrouter-memory-extract-v3";
 const REQUEST_TIMEOUT_MS = 12_000;
 
 function env(name: string): string {
@@ -27,14 +27,24 @@ function extractionSchema() {
         items: {
           type: "object",
           additionalProperties: false,
-          required: ["kind", "label", "confidence"],
+          required: [
+            "kind",
+            "label",
+            "confidence",
+            "domain",
+            "conceptKey",
+            "context",
+          ],
           properties: {
             kind: {
               type: "string",
               enum: ["movement", "metric", "energy", "context", "note"],
             },
             label: { type: "string" },
-            ...contextProperties,
+            context: {
+              ...contextSchema,
+              required: [...contextSchema.required, "quantityRole"],
+            },
             domain: {
               type: "string",
               enum: [
@@ -47,7 +57,11 @@ function extractionSchema() {
                 "personal",
               ],
             },
-            conceptKey: { type: "string" },
+            conceptKey: {
+              type: "string",
+              pattern: "^[a-z]+[.][a-z0-9_]+$",
+              maxLength: 80,
+            },
             canonical: { type: "string" },
             categoryCandidates: { type: "array", items: { type: "string" } },
             amount: { type: "number" },
@@ -193,12 +207,12 @@ export async function extractWithOpenRouter(args: {
         body: JSON.stringify({
           model: candidate,
           temperature: 0,
-          max_tokens: 800,
+          max_tokens: 3200,
           response_format: {
             type: "json_schema",
             json_schema: {
               name: "memoato_memory_extraction",
-              strict: true,
+              strict: !candidate.startsWith("openai/"),
               schema: extractionSchema(),
             },
           },
@@ -225,6 +239,7 @@ export async function extractWithOpenRouter(args: {
       const content = payload?.choices?.[0]?.message?.content;
       if (typeof content !== "string" || !content.trim()) continue;
       const extraction = normalizeOpenRouterExtraction(JSON.parse(content));
+      if (extraction.facts.some((f) => !f.context)) continue;
       return {
         ...extraction,
         provider: "openrouter",

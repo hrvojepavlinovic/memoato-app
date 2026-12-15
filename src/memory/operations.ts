@@ -1,3 +1,4 @@
+import { factContext } from "./factContext";
 import { HttpError, prisma } from "wasp/server";
 import type {
   GetMemoryFeed,
@@ -554,6 +555,8 @@ export const answerMemoryRecall: AnswerMemoryRecall<
       facts: (row.rawMemoryFacts ?? [])
         .filter((fact: any) => fact.status === "accepted")
         .map((fact: any) => ({
+          ...factContext(fact.data?.fact ?? {}),
+          note: fact.data?.fact?.note,
           label: fact.label,
           canonical: fact.canonical,
           amount: fact.amount,

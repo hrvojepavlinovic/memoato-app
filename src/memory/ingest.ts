@@ -4,12 +4,9 @@ import type {
   MemoryExtraction,
   MemoryFact,
 } from "./types";
-import { cleanUnit, factContext } from "./factContext";
+import { cleanUnit, factContext, containsSpan } from "./factContext";
 import { extractDeterministicMemoryFacts } from "./extract";
-import {
-  extractWithOpenRouter,
-  isOpenRouterExtractorConfigured,
-} from "./openRouterExtractor";
+import { extractWithOpenRouter } from "./openRouterExtractor";
 import {
   hashApiKeyToken,
   MEMORY_READ_SCOPE,
@@ -23,7 +20,8 @@ import {
   ensureLabeledMemoryExtraction,
   ensureMemoryConcept,
   normalizeMemoryFactLabel,
-  extractCatalogMemoryFacts,
+  normalizeMemoryPhrase,
+  memoryConceptByKey,
 } from "./labeling";
 import { triggerMemoryConceptEmbeddingProjection } from "./conceptEmbeddingQueue";
 
@@ -352,55 +350,61 @@ async function ensureNotesCategory(
   });
 }
 
-function mergeExtractions(
-  primary: MemoryExtraction,
-  fallback: MemoryExtraction | null,
+// Keep explicit client labels. Enrich a matching partial label only when the
+// source identifies one event unambiguously. Never combine unrelated mentions.
+function mergeLabels(
+  client: MemoryExtraction,
+  model: MemoryExtraction,
 ): MemoryExtraction {
-  if (!fallback || fallback.facts.length === 0) return primary;
-  if (primary.facts.length === 0) return { ...fallback, parser: "hybrid" };
-
-  // A catalog match is a placeholder, not a reason to discard a price or a recipient.
-  const key = (fact: MemoryFact) => {
-    const normalized = normalizeMemoryFactLabel(fact);
-    if (normalized.conceptKey === "family.gift")
-      return JSON.stringify([
-        normalized.conceptKey,
-        fact.recipient,
-        fact.occasion,
-        fact.year,
-        fact.item,
-      ]);
-    if (normalized.conceptKey === "finance.purchase")
-      return JSON.stringify([normalized.conceptKey, fact.amount, fact.unit]);
-    return normalizeKey(fact.canonical ?? fact.label);
-  };
-  const existing = new Set(
-    primary.facts
-      .filter(
-        (fact) =>
-          fact.origin !== "catalog" &&
-          fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE,
-      )
-      .map(key),
-  );
-  const additional = fallback.facts.filter((fact) => !existing.has(key(fact)));
-  const upgrades = new Set(
-    additional
-      .filter((fact) => fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE)
-      .map(key),
-  );
-  const retained = primary.facts.filter(
-    (fact) =>
-      fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE || !upgrades.has(key(fact)),
-  );
+  const merged = client.facts.map(normalizeMemoryFactLabel);
+  const modelFacts = model.facts.map(normalizeMemoryFactLabel);
+  for (const incoming of modelFacts) {
+    const matches = merged.filter(
+      (f) =>
+        f.origin === "client" &&
+        f.conceptKey === incoming.conceptKey &&
+        (f.amount == null ||
+          incoming.amount == null ||
+          f.amount === incoming.amount) &&
+        (!f.context || f.context.evidence === incoming.context?.evidence),
+    );
+    const prior = matches[0];
+    if (
+      matches.length !== 1 ||
+      (!prior.context &&
+        modelFacts.filter((f) => f.conceptKey === incoming.conceptKey)
+          .length !== 1)
+    ) {
+      merged.push(incoming);
+      continue;
+    }
+    if (
+      prior.confidence < MIN_AUTO_MATCH_CONFIDENCE &&
+      incoming.confidence > prior.confidence
+    ) {
+      merged[merged.indexOf(prior)] = incoming;
+    } else if (
+      incoming.context &&
+      incoming.confidence >= MIN_AUTO_MATCH_CONFIDENCE
+    ) {
+      // Preserve specific client fields and fill only gaps in this event.
+      prior.context = { ...incoming.context, ...prior.context };
+      if (
+        prior.amount == null &&
+        incoming.amount != null &&
+        prior.kind === incoming.kind
+      ) {
+        prior.amount = incoming.amount;
+        prior.unit ??= incoming.unit;
+      }
+    }
+  }
   return {
+    ...model,
     parser: "hybrid",
-    parserVersion: `${primary.parserVersion}+${fallback.parserVersion}`,
-    facts: [...retained, ...additional],
-    unknowns: Array.from(new Set([...primary.unknowns, ...fallback.unknowns])),
-    provider: fallback.provider ?? primary.provider,
-    model: fallback.model ?? primary.model,
-    latencyMs: fallback.latencyMs ?? primary.latencyMs,
+    parserVersion: client.parserVersion + "+" + model.parserVersion,
+    facts: merged,
+    unknowns: [...client.unknowns, ...model.unknowns],
   };
 }
 
@@ -626,30 +630,6 @@ function requestFromRawEntry(rawEntry: any): CreateRawEntryRequest {
   };
 }
 
-function shouldUseOpenRouter(
-  rawText: string,
-  extraction: MemoryExtraction,
-): boolean {
-  if (!isOpenRouterExtractorConfigured()) return false;
-  if (extraction.facts.length === 0) return true;
-  if (
-    extraction.facts.some((fact) => fact.confidence < MIN_AUTO_MATCH_CONFIDENCE)
-  )
-    return true;
-  if (
-    extraction.facts.some(
-      (fact) =>
-        fact.origin === "catalog" && fact.conceptKey === "finance.purchase",
-    )
-  )
-    return true;
-  const words = rawText.trim().split(/\s+/).filter(Boolean);
-  return (
-    words.length >= 7 &&
-    /[,.;!?]|\b(?:and|but|because|pa|ali|jer|onda)\b/i.test(rawText)
-  );
-}
-
 function jsonValue(value: unknown): any {
   return JSON.parse(JSON.stringify(value));
 }
@@ -732,7 +712,7 @@ export async function extractEntryFacts(
     request.labels && request.labels.length > 0
       ? {
           parser: "client",
-          parserVersion: "mcp-client-labels-v2",
+          parserVersion: "mcp-client-labels-v3",
           facts: request.labels,
           unknowns: [],
         }
@@ -741,25 +721,55 @@ export async function extractEntryFacts(
     request.labelsComplete &&
     clientExtraction &&
     clientExtraction.facts.every(
-      (fact) => fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE,
+      (fact) =>
+        fact.confidence >= MIN_AUTO_MATCH_CONFIDENCE &&
+        (!fact.context || containsSpan(request.text, fact.context.evidence)),
     )
-  ) {
+  )
     return ensureLabeledMemoryExtraction(request.text, clientExtraction);
+
+  // Keep compact measurements local. Prose always gets semantic parsing,
+  // even when a word happens to be a known activity.
+  const local = extractDeterministicMemoryFacts(request.text);
+  const single = local.facts.length === 1 ? local.facts[0] : null;
+  if (
+    !clientExtraction &&
+    single &&
+    single.confidence >= MIN_AUTO_MATCH_CONFIDENCE &&
+    (single.amount != null || single.setValues?.length)
+  ) {
+    const phrase = normalizeMemoryPhrase(
+      request.text.replace(/[0-9.,]+(?:[xX][0-9]+)?/g, " "),
+    );
+    const concept = memoryConceptByKey(
+      normalizeMemoryFactLabel(single).conceptKey,
+    );
+    const compact = [
+      single.unit,
+      single.label,
+      single.canonical,
+      ...(concept?.aliases ?? []),
+    ].some((alias) => alias && normalizeMemoryPhrase(alias) === phrase);
+    if (compact) return ensureLabeledMemoryExtraction(request.text, local);
   }
-  const deterministic = mergeExtractions(
-    extractDeterministicMemoryFacts(request.text),
-    extractCatalogMemoryFacts(request.text),
-  );
-  const baseExtraction = clientExtraction
-    ? mergeExtractions(clientExtraction, deterministic)
-    : deterministic;
-  const aiExtraction = shouldUseOpenRouter(request.text, baseExtraction)
-    ? await extractWithOpenRouter({ rawText: request.text, categories })
-    : null;
+
+  const model = await extractWithOpenRouter({
+    rawText: request.text,
+    categories,
+  });
+  if (model) {
+    const extraction = clientExtraction
+      ? mergeLabels(clientExtraction, model)
+      : model;
+    return ensureLabeledMemoryExtraction(request.text, extraction, false);
+  }
+  if (clientExtraction)
+    return ensureLabeledMemoryExtraction(request.text, clientExtraction);
+  // A provider outage should not turn an ambiguous sentence into a real activity.
   return ensureLabeledMemoryExtraction(
     request.text,
-    mergeExtractions(baseExtraction, aiExtraction),
-    true,
+    { ...local, facts: [] },
+    false,
   );
 }
 

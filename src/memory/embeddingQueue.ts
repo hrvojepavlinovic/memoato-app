@@ -1,4 +1,4 @@
-import { contextTerms } from "./factContext";
+import { contextTerms, factContext } from "./factContext";
 import { createHash } from "node:crypto";
 import {
   EmbeddingError,
@@ -38,7 +38,7 @@ export function buildEmbeddingSearchText(entry: any): string {
         ? `${fact.durationMinutes} min`
         : null,
       fact?.data?.fact?.note,
-      ...contextTerms(fact?.data?.fact),
+      ...contextTerms(factContext(fact?.data?.fact ?? {})),
     ]
       .filter((value) => value != null && String(value).trim())
       .map((value) => String(value).trim());
